@@ -1,0 +1,182 @@
+# ===== 生产环境覆盖配置 =====
+# 启动方式：--spring.profiles.active=druid,prod
+# 本文件覆盖 application.yml 中生产环境差异项
+# 所有敏感信息（IP/域名/密钥/token）按 workspace 规则统一脱敏为 XXX，部署时替换为真实值
+
+
+samr:
+  # 文件上传路径（Linux 服务器路径）
+  profile: /home/yunwei/xxgk/uploadPath/test
+
+# 日志配置（生产降为 info）
+logging:
+  level:
+    com.samr: info
+    org.springframework: warn
+    com.samr.xxgk: INFO
+
+# Spring 开发工具（生产关闭）
+spring:
+  devtools:
+    restart:
+      enabled: false
+# 数据源配置
+  datasource:
+    type: com.alibaba.druid.pool.DruidDataSource
+    driverClassName: dm.jdbc.driver.DmDriver
+    druid:
+      # 主库数据源<账号>/<口令>  <账号>/<口令>
+      master:
+        url: jdbc:dm://<IP>:5236?currentSchema=ZFXXGK&useUnicode=true&characterEncoding=utf-8&LENGTH_IN_CHAR=1
+        username: CHNQC
+        password: <已脱敏>
+      # 从库数据源
+      slave:
+        # 从数据源开关/默认关闭
+        enabled: false
+        url:
+        username:
+        password:
+
+      # 初始连接数
+      initialSize: 5
+      # 最小连接池数量
+      minIdle: 10
+      # 最大连接池数量
+      maxActive: 20
+      # 配置获取连接等待超时的时间
+      maxWait: 60000
+      # 配置连接超时时间
+      connectTimeout: 30000
+      # 配置网络超时时间
+      socketTimeout: 60000
+      # 配置间隔多久才进行一次检测，检测需要关闭的空闲连接，单位是毫秒
+      timeBetweenEvictionRunsMillis: 60000
+      # 配置一个连接在池中最小生存的时间，单位是毫秒
+      minEvictableIdleTimeMillis: 300000
+      # 配置一个连接在池中最大生存的时间，单位是毫秒
+      maxEvictableIdleTimeMillis: 900000
+      # 配置检测连接是否有效
+      validationQuery: SELECT 1 FROM DUAL
+      testWhileIdle: true
+      testOnBorrow: false
+      testOnReturn: false
+      webStatFilter:
+        enabled: true
+      statViewServlet:
+        enabled: true
+        # 设置白名单，不填则允许所有访问
+        allow:
+        url-pattern: /druid/*
+        # 控制台管理用户名和密码
+        login-username: <账号>
+        login-password: <已脱敏>
+      filter:
+        stat:
+          enabled: true
+          # 慢SQL记录
+          log-slow-sql: true
+          slow-sql-millis: 1000
+          merge-sql: true
+        wall:
+          config:
+            multi-statement-allow: true
+  redis:
+    sentinel:
+      master: xxgk-master
+      nodes:
+        - <IP>:26379
+        - <IP>:26379
+        - <IP>:26380
+    password: <已脱敏>
+    # 连接超时时间
+    timeout: 10s
+    lettuce:
+      pool:
+        # 连接池中的最小空闲连接
+        min-idle: 4
+        # 连接池中的最大空闲连接
+        max-idle: 16
+        # 连接池的最大数据库连接数
+        max-active: 32
+        # #连接池最大阻塞等待时间（使用负值表示没有限制）
+        max-wait: -1ms
+
+
+# Swagger 配置（生产关闭）
+swagger:
+  enabled: false
+
+# ===== 亚信统一认证平台生产配置 =====
+# 部署前替换 XXX 为真实值：
+# - base-url：亚信生产环境地址
+# - app-id/access-secret：亚信分配的生产凭证
+# - external-base-url/front-home-url：本系统对外可访问的生产域名
+asx:
+  sso:
+    # 亚信生产环境地址
+    base-url: http://<已脱敏地址>
+    # 亚信分配的生产节点编号（app_id = access_id）
+    app-id: 06ee3051ce9a186b693d225752df60a019edd28d5a6db5a6079b3b9d71f04046
+    # SM4 加解密业务数据用的 access_secret（写入 license 证书）
+    access-secret: <已脱敏>
+    # 本系统对外可访问的生产基础地址（拼接 backUrl 用）
+    external-base-url: http://<已脱敏地址>
+    # 前端首页生产地址（SSO 成功后 302 重定向回前端）
+    front-home-url: http://<已脱敏地址>
+    # license 证书路径（含 access_id/access_key/access_secret）
+    # 文件 tacs-test.cer 由亚信发放，放入 Samr-admin/src/main/resources/
+    license-path: classpath:tacs-test.cer
+
+# ===== 内网办公OA竹云生产配置 =====
+# 部署前替换 XXX 为真实值
+oa:
+  sso:
+    # ===== v0.1 规范接口地址（全部基于 IAM <IP>）=====
+    # 获取授权码（GET）
+    authorize-url: http://<已脱敏地址>
+    # 获取 Token（POST，grant_type=authorization_code）
+    token-url: <已脱敏>
+    # 获取用户信息（GET，参数 client_id + access_token + uid）
+    userinfo-url: http://<已脱敏地址>
+    # 刷新 Token（POST，grant_type=refresh_token）
+    refresh-token-url: <已脱敏>
+    # 注销 Token（GET，注意！v0.1 规范是 GET 不是 POST）
+    revoke-token-url: <已脱敏>
+    # 查询 Token 信息（GET）
+    token-info-url: <已脱敏>
+    # 校验 Token 是否有效（GET）
+    check-token-valid-url: <已脱敏>
+
+    # ===== 应用凭证（测试 client_id 先填入，正式走申请）=====
+    client-id: zwxxgkzxsq
+    client-secret: <已脱敏>
+
+    # ===== 回调地址 =====
+    # 测试阶段先用 IP 临时顶替，正式上线前换成域名
+    redirect-uri: http://<已脱敏地址>
+
+    # ===== 前端地址（SSO 成功后重定向回前端）=====
+    front-url: http://<已脱敏地址>
+
+    # ===== 以下为可选配置项，保持默认即可 =====
+    code-key: code
+    access-token-key: <已脱敏>
+    refresh-token-key: <已脱敏>
+    sso-url: http://<已脱敏地址>
+    app-id: your_app_id
+
+# ===== xxgk 文件存储生产配置（启用 DCS 分布式存储） =====
+xxgk:
+  storage:
+    # 生产启用 DCS 分布式存储
+    enabled: false
+    # 信息中心下发的 DCS 服务地址
+    master-url: http://<已脱敏地址>
+    # 桶 ID
+    bucket-id: xxgk_bucket
+    # 网络类型（内网/外网）
+    network: intranet
+    # 信息中心下发的 AccessKeyId / AccessKeySecret
+    access-key-id: XXX
+    access-key-secret: <已脱敏>

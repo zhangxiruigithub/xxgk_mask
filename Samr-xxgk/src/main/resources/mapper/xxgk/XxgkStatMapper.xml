@@ -1,0 +1,128 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.samr.xxgk.mapper.XxgkStatMapper">
+
+    <!-- ============================================================ -->
+    <!-- 1. 申请主体类型统计（饼图） -->
+    <!--    返回列: NAME(中文名), COUNT -->
+    <!-- ============================================================ -->
+    <select id="statApplicantType" resultType="java.util.Map">
+        SELECT
+            CASE APPLICANT_TYPE
+                WHEN 'NATURAL' THEN '个人申请'
+                WHEN 'CORP'    THEN '企业申请'
+                ELSE APPLICANT_TYPE
+            END AS NAME,
+            COUNT(*) AS COUNT
+        FROM XXGK_APPLY
+        WHERE DELETED_FLG = 0
+          AND (#{statYear} IS NULL OR APPLY_YEAR = #{statYear})
+          AND (#{statMonth} IS NULL OR MONTH(APPLY_AT) = #{statMonth})
+        GROUP BY APPLICANT_TYPE
+        ORDER BY APPLICANT_TYPE
+    </select>
+
+    <!-- ============================================================ -->
+    <!-- 2. 答复状态统计（饼图） -->
+    <!--    语义: 已延期 > 已答复 > 待答复 > 其他 -->
+    <!--    返回列: STATUS(中文名), COUNT -->
+    <!-- ============================================================ -->
+    <select id="statAnswerStatus" resultType="java.util.Map">
+        SELECT STATUS, COUNT(*) AS COUNT FROM (
+            SELECT
+                CASE
+                    WHEN HAS_EXTEND = 1 THEN '已延期'
+                    WHEN APPLY_STATUS = 'ANSWERED' THEN '已答复'
+                    WHEN APPLY_STATUS IN ('ACCEPTED','TRANSFERRED','PROCESSING','WAIT_SUPP','NEED_MODIFY','SUBMITTED','INPUT','DRAFT') THEN '待答复'
+                    WHEN APPLY_STATUS = 'REVOKED' THEN '已撤销'
+                    WHEN APPLY_STATUS = 'FINISHED'  THEN '已办结'
+                    ELSE '其他'
+                END AS STATUS
+            FROM XXGK_APPLY
+            WHERE DELETED_FLG = 0
+              AND (#{statYear} IS NULL OR APPLY_YEAR = #{statYear})
+              AND (#{statMonth} IS NULL OR MONTH(APPLY_AT) = #{statMonth})
+        ) T
+        GROUP BY STATUS
+        ORDER BY STATUS
+    </select>
+
+    <!-- 3. 申请单按月统计（月度趋势 + 答复状态堆积） -->
+    <!--    统计对象: XXGK_APPLY -->
+    <!--    时间维度: APPLY_AT（申请提交时间） -->
+    <!--    已答复: APPLY_STATUS IN (ANSWERED, FINISHED, REVOKED) -->
+    <select id="statMonthlyApply" resultType="java.util.Map">
+        SELECT
+            TO_CHAR(a.APPLY_AT, 'YYYY-MM') AS MONTH,
+            COUNT(a.ID)  AS TOTAL,
+            SUM(CASE WHEN a.APPLY_STATUS IN ('ANSWERED','FINISHED','REVOKED') THEN 1 ELSE 0 END) AS ANSWERED,
+            SUM(CASE WHEN a.APPLY_STATUS NOT IN ('ANSWERED','FINISHED','REVOKED') THEN 1 ELSE 0 END) AS UNANSWERED
+        FROM XXGK_APPLY a
+        WHERE a.DELETED_FLG = 0
+          AND a.APPLY_AT IS NOT NULL
+          AND TO_CHAR(a.APPLY_AT, 'YYYY-MM') <![CDATA[ >= ]]> #{startMonth}
+          AND TO_CHAR(a.APPLY_AT, 'YYYY-MM') <![CDATA[ <= ]]> #{endMonth}
+        GROUP BY TO_CHAR(a.APPLY_AT, 'YYYY-MM')
+        ORDER BY TO_CHAR(a.APPLY_AT, 'YYYY-MM')
+    </select>
+
+    <!-- ============================================================ -->
+    <!-- 4. 申请主体 × 完成状态统计（堆积柱 + 双环形图共用） -->
+    <!--    统计对象: XXGK_APPLY -->
+    <!--    时间维度: APPLY_AT -->
+    <!--    完成: APPLY_STATUS IN (ANSWERED, FINISHED, REVOKED) -->
+    <!--    未完成: 其他所有状态 -->
+    <!--    返回: 每行一个 APPLICANT_TYPE（NATURAL/CORP） -->
+    <!-- ============================================================ -->
+    <select id="statSubjectCompletion" resultType="java.util.Map">
+        SELECT
+            a.APPLICANT_TYPE,
+            COUNT(a.ID)  AS TOTAL,
+            SUM(CASE WHEN a.APPLY_STATUS IN ('ANSWERED','FINISHED','REVOKED') THEN 1 ELSE 0 END) AS COMPLETED,
+            SUM(CASE WHEN a.APPLY_STATUS NOT IN ('ANSWERED','FINISHED','REVOKED') THEN 1 ELSE 0 END) AS UNCOMPLETED
+        FROM XXGK_APPLY a
+        WHERE a.DELETED_FLG = 0
+          AND a.APPLY_AT <![CDATA[ >= ]]> TO_DATE(#{startDate}, 'YYYY-MM-DD')
+          AND a.APPLY_AT <![CDATA[ < ]]> DATEADD(DAY, 1, TO_DATE(#{endDate}, 'YYYY-MM-DD'))
+        GROUP BY a.APPLICANT_TYPE
+    </select>
+
+    <!-- 5. 用途类型按月统计（堆叠柱状） -->
+    <!--    统计对象: XXGK_APPLY，时间维度: APPLY_AT -->
+    <!--    时间区间: startDate ~ endDate（边界安全 +1 天） -->
+    <!--    返回: MONTH_NUM(月份数字) / USAGE_CODE(字典码) / COUNT -->
+    <!--    Service 层按实际区间生成完整月份序列，补零 + pivot -->
+    <select id="statMonthlyUsage" resultType="java.util.Map">
+        SELECT
+            MONTH(a.APPLY_AT) AS MONTH_NUM,
+            a.APPLY_USAGE AS USAGE_CODE,
+            COUNT(a.ID) AS COUNT
+        FROM XXGK_APPLY a
+        WHERE a.DELETED_FLG = 0
+          AND a.APPLY_AT IS NOT NULL
+          AND a.APPLY_AT <![CDATA[ >= ]]> TO_DATE(#{startDate}, 'YYYY-MM-DD')
+          AND a.APPLY_AT <![CDATA[ < ]]> DATEADD(DAY, 1, TO_DATE(#{endDate}, 'YYYY-MM-DD'))
+        GROUP BY MONTH(a.APPLY_AT), a.APPLY_USAGE
+        ORDER BY MONTH(a.APPLY_AT), a.APPLY_USAGE
+    </select>
+
+    <!-- 6. 获取信息方式按月统计（堆叠柱状） -->
+    <!--    统计对象: XXGK_APPLY，时间维度: APPLY_AT -->
+    <!--    时间区间: startDate ~ endDate（边界安全 +1 天） -->
+    <!--    返回: MONTH_NUM(月份数字) / FORMAT_CODE(字典码) / COUNT -->
+    <!--    Service 层按实际区间生成完整月份序列，补零 -->
+    <select id="statMonthlyInfoFormat" resultType="java.util.Map">
+        SELECT
+            MONTH(a.APPLY_AT) AS MONTH_NUM,
+            a.APPLY_INFO_FORMAT AS FORMAT_CODE,
+            COUNT(a.ID) AS COUNT
+        FROM XXGK_APPLY a
+        WHERE a.DELETED_FLG = 0
+          AND a.APPLY_AT IS NOT NULL
+          AND a.APPLY_AT <![CDATA[ >= ]]> TO_DATE(#{startDate}, 'YYYY-MM-DD')
+          AND a.APPLY_AT <![CDATA[ < ]]> DATEADD(DAY, 1, TO_DATE(#{endDate}, 'YYYY-MM-DD'))
+        GROUP BY MONTH(a.APPLY_AT), a.APPLY_INFO_FORMAT
+        ORDER BY MONTH(a.APPLY_AT), a.APPLY_INFO_FORMAT
+    </select>
+
+</mapper>

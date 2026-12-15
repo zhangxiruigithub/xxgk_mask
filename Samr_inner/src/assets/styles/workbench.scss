@@ -1,0 +1,54 @@
+/**
+ * 工作台（Workbench）专属样式
+ *
+ * 说明：列表页主样式已使用 <style scoped> 内联于 index.vue，
+ * 本文件提供可复用的样式变量与统计卡片 mixin，供其他工作台类页面或
+ * 全局主题统一引用（如需在 main.js 中全局引入：import './assets/styles/workbench.scss'）。
+ */
+
+/* ===== 工作台主题色变量 ===== */
+$workbench-blue: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+$workbench-green: linear-gradient(135deg, #11998e 0%, #38ef7d 100%);
+$workbench-orange: linear-gradient(135deg, #f6d365 0%, #fda085 100%);
+$workbench-red: linear-gradient(135deg, #eb3349 0%, #f45c43 100%);
+$workbench-text-red: #f56c6c;
+$workbench-text-orange: #e6a23c;
+$workbench-text-gray: #909399;
+
+/* ===== 统计卡片 mixin ===== */
+@mixin workbench-stat-card($bg-gradient) {
+  border-radius: 4px;
+  padding: 18px;
+  color: #fff;
+  text-align: center;
+  cursor: pointer;
+  background: $bg-gradient;
+  transition: transform 0.2s, box-shadow 0.2s;
+
+  &:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+  }
+
+  .stat-value {
+    font-size: 28px;
+    font-weight: bold;
+  }
+
+  .stat-label {
+    font-size: 13px;
+    margin-top: 6px;
+    opacity: 0.95;
+  }
+}
+
+/* ===== 卡片样式类（可选全局使用） ===== */
+.workbench-stat-blue { @include workbench-stat-card($workbench-blue); }
+.workbench-stat-green { @include workbench-stat-card($workbench-green); }
+.workbench-stat-orange { @include workbench-stat-card($workbench-orange); }
+.workbench-stat-red { @include workbench-stat-card($workbench-red); }
+
+/* ===== 工作台状态文字色 ===== */
+.workbench-text-red { color: $workbench-text-red; font-weight: bold; }
+.workbench-text-orange { color: $workbench-text-orange; font-weight: bold; }
+.workbench-text-gray { color: $workbench-text-gray; }

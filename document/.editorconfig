@@ -1,0 +1,20 @@
+# 所有文件统一 UTF-8 不带 BOM
+charset = utf-8
+end_of_line = lf
+
+# 覆盖项目已有 .gitattributes 的 LF 约定
+root = true
+
+[*]
+charset = utf-8
+end_of_line = lf
+indent_style = space
+indent_size = 4
+insert_final_newline = true
+trim_trailing_whitespace = true
+
+[*.md]
+trim_trailing_whitespace = false
+
+[*.yml]
+indent_size = 2

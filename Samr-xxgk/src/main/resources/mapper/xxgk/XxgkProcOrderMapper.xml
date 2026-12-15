@@ -1,0 +1,439 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+"http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.samr.xxgk.mapper.XxgkProcOrderMapper">
+    <resultMap type="XxgkProcOrder" id="XxgkProcOrderResult">
+        <result property="id"    column="ID"    />
+        <result property="applyNo"    column="APPLY_NO"    />
+        <result property="orderNo"    column="ORDER_NO"    />
+        <result property="orderYear"    column="ORDER_YEAR"    />
+        <result property="orderSeq"    column="ORDER_SEQ"    />
+        <result property="isCarryOver"    column="IS_CARRY_OVER"    />
+        <result property="carryFromYear"    column="CARRY_FROM_YEAR"    />
+        <result property="procPriority"    column="PROC_PRIORITY"    />
+        <result property="assignAt"    column="ASSIGN_AT"    />
+        <result property="assignDept"    column="ASSIGN_DEPT"    />
+        <result property="assignDeptHandler"    column="ASSIGN_DEPT_HANDLER"    />
+        <result property="startOaAt"    column="START_OA_AT"    />
+        <result property="deadlineAt"    column="DEADLINE_AT"    />
+        <result property="finishedAt"    column="FINISHED_AT"    />
+        <result property="procStatus"    column="PROC_STATUS"    />
+        <result property="overallStatus"    column="OVERALL_STATUS"    />
+        <result property="clockStatus"    column="CLOCK_STATUS"    />
+        <result property="clockStopReason"    column="CLOCK_STOP_REASON"    />
+        <result property="suppFlag"    column="SUPP_FLAG"    />
+        <result property="suppStatus"    column="SUPP_STATUS"    />
+        <result property="suppNoticeAt"    column="SUPP_NOTICE_AT"    />
+        <result property="suppNotifyAt"    column="SUPP_NOTIFY_AT"    />
+        <result property="suppSubmitDeadline"    column="SUPP_SUBMIT_DEADLINE"    />
+        <result property="suppReceiveAt"    column="SUPP_RECEIVE_AT"    />
+        <result property="consultFlag"    column="CONSULT_FLAG"    />
+        <result property="consultStatus"    column="CONSULT_STATUS"    />
+        <result property="consultStartAt"    column="CONSULT_START_AT"    />
+        <result property="consultDeadline"    column="CONSULT_DEADLINE"    />
+        <result property="consultReplyAt"    column="CONSULT_REPLY_AT"    />
+        <result property="extendFlag"    column="EXTEND_FLAG"    />
+        <result property="extendStatus"    column="EXTEND_STATUS"    />
+        <result property="extendDays"    column="EXTEND_DAYS"    />
+        <result property="extendNoticeAt"    column="EXTEND_NOTICE_AT"    />
+        <result property="extendEndAt"    column="EXTEND_END_AT"    />
+        <result property="revokeFlag"    column="REVOKE_FLAG"    />
+        <result property="revokeStatus"    column="REVOKE_STATUS"    />
+        <result property="revokeApplyAt"    column="REVOKE_APPLY_AT"    />
+        <result property="revokeConfirmAt"    column="REVOKE_CONFIRM_AT"    />
+        <result property="revokeReason"    column="REVOKE_REASON"    />
+        <result property="revokeAt"    column="REVOKE_AT"    />
+        <result property="answerFlag"    column="ANSWER_FLAG"    />
+        <result property="answerAt"    column="ANSWER_AT"    />
+        <result property="answerInfo"    column="ANSWER_INFO"    />
+        <result property="answerCategory"    column="ANSWER_CATEGORY"    />
+        <result property="answerSubCategory"    column="ANSWER_SUB_CATEGORY"    />
+        <result property="answerFilePath"    column="ANSWER_FILE_PATH"    />
+        <result property="answerPageCount"    column="ANSWER_PAGE_COUNT"    />
+        <result property="mailNo"             column="MAIL_NO"              />
+        <result property="oaTaskId"    column="OA_TASK_ID"    />
+        <result property="hasPayment"    column="HAS_PAYMENT"    />
+        <result property="hasReview"    column="HAS_REVIEW"    />
+        <result property="hasLitigation"    column="HAS_LITIGATION"    />
+        <result property="bizColumn1"    column="BIZ_COLUMN1"    />
+        <result property="bizColumn2"    column="BIZ_COLUMN2"    />
+        <result property="bizColumn3"    column="BIZ_COLUMN3"    />
+        <result property="bizColumn4"    column="BIZ_COLUMN4"    />
+        <result property="bizColumn5"    column="BIZ_COLUMN5"    />
+        <result property="bizColumn6"    column="BIZ_COLUMN6"    />
+        <result property="bizColumn7"    column="BIZ_COLUMN7"    />
+        <result property="bizColumn8"    column="BIZ_COLUMN8"    />
+        <result property="createTime"    column="CREATE_TIME"    />
+        <result property="createBy"    column="CREATE_BY"    />
+        <result property="updateTime"    column="UPDATE_TIME"    />
+        <result property="updateBy"    column="UPDATE_BY"    />
+        <result property="remark"    column="REMARK"    />
+        <result property="deletedFlg"    column="DELETED_FLG"    />
+        <result property="deletedAt"    column="DELETED_AT"    />
+        <!-- 子查询计算字段：申请人名称（关联 XXGK_APPLY） -->
+        <result property="applicant"    column="APPLICANT_NAME"    />
+    </resultMap>
+
+    <sql id="selectXxgkProcOrderVo">
+        select ID, APPLY_NO, ORDER_NO, ORDER_YEAR, ORDER_SEQ, IS_CARRY_OVER, CARRY_FROM_YEAR, PROC_PRIORITY, ASSIGN_AT, ASSIGN_DEPT, ASSIGN_DEPT_HANDLER, START_OA_AT, DEADLINE_AT, FINISHED_AT, PROC_STATUS, OVERALL_STATUS, CLOCK_STATUS, CLOCK_STOP_REASON, SUPP_FLAG, SUPP_STATUS, SUPP_NOTICE_AT, SUPP_NOTIFY_AT, SUPP_SUBMIT_DEADLINE, SUPP_RECEIVE_AT, CONSULT_FLAG, CONSULT_STATUS, CONSULT_START_AT, CONSULT_DEADLINE, CONSULT_REPLY_AT, EXTEND_FLAG, EXTEND_STATUS, EXTEND_DAYS, EXTEND_NOTICE_AT, EXTEND_END_AT, REVOKE_FLAG, REVOKE_STATUS, REVOKE_APPLY_AT, REVOKE_CONFIRM_AT, REVOKE_REASON, REVOKE_AT, ANSWER_FLAG, ANSWER_AT, ANSWER_INFO, ANSWER_CATEGORY, ANSWER_SUB_CATEGORY, ANSWER_FILE_PATH, ANSWER_PAGE_COUNT, OA_TASK_ID, HAS_PAYMENT, HAS_REVIEW, HAS_LITIGATION, BIZ_COLUMN1, BIZ_COLUMN2, BIZ_COLUMN3, BIZ_COLUMN4, BIZ_COLUMN5, BIZ_COLUMN6, BIZ_COLUMN7, BIZ_COLUMN8, CREATE_TIME, CREATE_BY, UPDATE_TIME, UPDATE_BY, REMARK, DELETED_FLG, DELETED_AT,
+               (SELECT COALESCE(a.NATURE_NAME, a.ENT_NAME)
+                FROM XXGK_APPLY a
+                WHERE a.APPLY_NO = XXGK_PROC_ORDER.APPLY_NO AND a.DELETED_FLG = 0) AS APPLICANT_NAME
+        from XXGK_PROC_ORDER
+    </sql>
+
+    <select id="selectXxgkProcOrderList" parameterType="XxgkProcOrder" resultMap="XxgkProcOrderResult">
+        <include refid="selectXxgkProcOrderVo"/>
+        <where>
+            DELETED_FLG = 0
+            <if test="applyNo != null  and applyNo != ''"> and APPLY_NO = #{applyNo}</if>
+            <if test="orderNo != null  and orderNo != ''"> and ORDER_NO = #{orderNo}</if>
+            <if test="orderYear != null "> and ORDER_YEAR = #{orderYear}</if>
+            <if test="orderSeq != null "> and ORDER_SEQ = #{orderSeq}</if>
+            <if test="isCarryOver != null "> and IS_CARRY_OVER = #{isCarryOver}</if>
+            <if test="carryFromYear != null "> and CARRY_FROM_YEAR = #{carryFromYear}</if>
+            <if test="procPriority != null "> and PROC_PRIORITY = #{procPriority}</if>
+            <!-- 20261121 承办司局改模糊查询（与经办人写法一致，#{} 预编译防注入） -->
+            <if test="assignDept != null  and assignDept != ''"> and ASSIGN_DEPT like concat('%', #{assignDept}, '%')</if>
+            <if test="assignDeptHandler != null  and assignDeptHandler != ''"> and ASSIGN_DEPT_HANDLER like concat('%', #{assignDeptHandler}, '%')</if>
+            <if test="startOaAt != null "> and START_OA_AT = #{startOaAt}</if>
+            <if test="deadlineAt != null "> and DEADLINE_AT = #{deadlineAt}</if>
+            <if test="finishedAt != null "> and FINISHED_AT = #{finishedAt}</if>
+            <if test="procStatus != null  and procStatus != ''"> and PROC_STATUS = #{procStatus}</if>
+            <if test="clockStatus != null  and clockStatus != ''"> and CLOCK_STATUS = #{clockStatus}</if>
+            <if test="suppFlag != null "> and SUPP_FLAG = #{suppFlag}</if>
+            <if test="suppStatus != null  and suppStatus != ''"> and SUPP_STATUS = #{suppStatus}</if>
+            <if test="consultFlag != null "> and CONSULT_FLAG = #{consultFlag}</if>
+            <if test="consultStatus != null "> and CONSULT_STATUS = #{consultStatus}</if>
+            <if test="extendFlag != null "> and EXTEND_FLAG = #{extendFlag}</if>
+            <if test="extendStatus != null "> and EXTEND_STATUS = #{extendStatus}</if>
+            <if test="revokeFlag != null "> and REVOKE_FLAG = #{revokeFlag}</if>
+            <if test="revokeStatus != null  and revokeStatus != ''"> and REVOKE_STATUS = #{revokeStatus}</if>
+            <if test="answerFlag != null "> and ANSWER_FLAG = #{answerFlag}</if>
+            <if test="answerCategory != null  and answerCategory != ''"> and ANSWER_CATEGORY = #{answerCategory}</if>
+            <if test="oaTaskId != null  and oaTaskId != ''"> and OA_TASK_ID = #{oaTaskId}</if>
+            <if test="hasPayment != null "> and HAS_PAYMENT = #{hasPayment}</if>
+            <if test="hasReview != null "> and HAS_REVIEW = #{hasReview}</if>
+            <if test="hasLitigation != null "> and HAS_LITIGATION = #{hasLitigation}</if>
+            <!-- updated by zhangxl on 20261109 导出支持按勾选行过滤：ids 非空时只查勾选主键，前端列表不传 ids 不受影响 -->
+            <if test="ids != null and ids.size() > 0">
+                and ID in
+                <foreach collection="ids" item="itemId" open="(" separator="," close=")">
+                    #{itemId}
+                </foreach>
+            </if>
+            <!-- keywords 关键字模糊搜索：申请单号/办理单号/办理司局（20261122 查询区合并为单关键字框，替换原 keyword 申请编号/申请人/申请内容搜索） -->
+            <!-- OR 整体加括号防止与其他 AND 条件串味；'%' || #{} || '%' 为本 Mapper 既有达梦写法 -->
+            <if test="keywords != null and keywords != ''">
+                AND (
+                    APPLY_NO LIKE '%' || #{keywords} || '%'
+                    OR ORDER_NO LIKE '%' || #{keywords} || '%'
+                    OR ASSIGN_DEPT LIKE '%' || #{keywords} || '%'
+                )
+            </if>
+        </where>
+        order by CREATE_TIME desc
+    </select>
+
+    <select id="selectXxgkProcOrderById" parameterType="Long" resultMap="XxgkProcOrderResult">
+        <include refid="selectXxgkProcOrderVo"/>
+        where ID = #{id} and DELETED_FLG = 0
+    </select>
+
+    <insert id="insertXxgkProcOrder" parameterType="XxgkProcOrder" useGeneratedKeys="true" keyProperty="id">
+        insert into XXGK_PROC_ORDER
+        <trim prefix="(" suffix=")" suffixOverrides=",">
+            <if test="applyNo != null and applyNo != ''">APPLY_NO,</if>
+            <if test="orderNo != null and orderNo != ''">ORDER_NO,</if>
+            <if test="orderYear != null">ORDER_YEAR,</if>
+            <if test="orderSeq != null">ORDER_SEQ,</if>
+            <if test="isCarryOver != null">IS_CARRY_OVER,</if>
+            <if test="carryFromYear != null">CARRY_FROM_YEAR,</if>
+            <if test="procPriority != null">PROC_PRIORITY,</if>
+            <if test="assignAt != null">ASSIGN_AT,</if>
+            <if test="assignDept != null and assignDept != ''">ASSIGN_DEPT,</if>
+            <if test="assignDeptHandler != null">ASSIGN_DEPT_HANDLER,</if>
+            <if test="startOaAt != null">START_OA_AT,</if>
+            <if test="deadlineAt != null">DEADLINE_AT,</if>
+            <if test="finishedAt != null">FINISHED_AT,</if>
+            <if test="procStatus != null and procStatus != ''">PROC_STATUS,</if>
+            <if test="overallStatus != null and overallStatus != ''">OVERALL_STATUS,</if>
+            <if test="clockStatus != null">CLOCK_STATUS,</if>
+            <if test="clockStopReason != null">CLOCK_STOP_REASON,</if>
+            <if test="suppFlag != null">SUPP_FLAG,</if>
+            <if test="suppStatus != null">SUPP_STATUS,</if>
+            <if test="suppNoticeAt != null">SUPP_NOTICE_AT,</if>
+            <if test="suppNotifyAt != null">SUPP_NOTIFY_AT,</if>
+            <if test="suppSubmitDeadline != null">SUPP_SUBMIT_DEADLINE,</if>
+            <if test="suppReceiveAt != null">SUPP_RECEIVE_AT,</if>
+            <if test="consultFlag != null">CONSULT_FLAG,</if>
+            <if test="consultStatus != null">CONSULT_STATUS,</if>
+            <if test="consultStartAt != null">CONSULT_START_AT,</if>
+            <if test="consultDeadline != null">CONSULT_DEADLINE,</if>
+            <if test="consultReplyAt != null">CONSULT_REPLY_AT,</if>
+            <if test="extendFlag != null">EXTEND_FLAG,</if>
+            <if test="extendStatus != null">EXTEND_STATUS,</if>
+            <if test="extendDays != null">EXTEND_DAYS,</if>
+            <if test="extendNoticeAt != null">EXTEND_NOTICE_AT,</if>
+            <if test="extendEndAt != null">EXTEND_END_AT,</if>
+            <if test="revokeFlag != null">REVOKE_FLAG,</if>
+            <if test="revokeStatus != null and revokeStatus != ''">REVOKE_STATUS,</if>
+            <if test="revokeApplyAt != null">REVOKE_APPLY_AT,</if>
+            <if test="revokeConfirmAt != null">REVOKE_CONFIRM_AT,</if>
+            <if test="revokeReason != null">REVOKE_REASON,</if>
+            <if test="revokeAt != null">REVOKE_AT,</if>
+            <if test="answerFlag != null">ANSWER_FLAG,</if>
+            <if test="answerAt != null">ANSWER_AT,</if>
+            <if test="answerInfo != null">ANSWER_INFO,</if>
+            <if test="answerCategory != null">ANSWER_CATEGORY,</if>
+            <if test="answerSubCategory != null">ANSWER_SUB_CATEGORY,</if>
+            <if test="answerFilePath != null">ANSWER_FILE_PATH,</if>
+            <if test="answerPageCount != null">ANSWER_PAGE_COUNT,</if>
+            <if test="mailNo != null">MAIL_NO,</if>
+            <if test="oaTaskId != null">OA_TASK_ID,</if>
+            <if test="hasPayment != null">HAS_PAYMENT,</if>
+            <if test="hasReview != null">HAS_REVIEW,</if>
+            <if test="hasLitigation != null">HAS_LITIGATION,</if>
+            <if test="bizColumn1 != null">BIZ_COLUMN1,</if>
+            <if test="bizColumn2 != null">BIZ_COLUMN2,</if>
+            <if test="bizColumn3 != null">BIZ_COLUMN3,</if>
+            <if test="bizColumn4 != null">BIZ_COLUMN4,</if>
+            <if test="bizColumn5 != null">BIZ_COLUMN5,</if>
+            <if test="bizColumn6 != null">BIZ_COLUMN6,</if>
+            <if test="bizColumn7 != null">BIZ_COLUMN7,</if>
+            <if test="bizColumn8 != null">BIZ_COLUMN8,</if>
+            CREATE_TIME,
+            <if test="createBy != null">CREATE_BY,</if>
+            UPDATE_TIME,
+            <if test="updateBy != null">UPDATE_BY,</if>
+            <if test="remark != null">REMARK,</if>
+            <if test="deletedFlg != null">DELETED_FLG,</if>
+            <if test="deletedAt != null">DELETED_AT,</if>
+         </trim>
+        <trim prefix="values (" suffix=")" suffixOverrides=",">
+            <if test="applyNo != null and applyNo != ''">#{applyNo},</if>
+            <if test="orderNo != null and orderNo != ''">#{orderNo},</if>
+            <if test="orderYear != null">#{orderYear},</if>
+            <if test="orderSeq != null">#{orderSeq},</if>
+            <if test="isCarryOver != null">#{isCarryOver},</if>
+            <if test="carryFromYear != null">#{carryFromYear},</if>
+            <if test="procPriority != null">#{procPriority},</if>
+            <if test="assignAt != null">#{assignAt},</if>
+            <if test="assignDept != null and assignDept != ''">#{assignDept},</if>
+            <if test="assignDeptHandler != null">#{assignDeptHandler},</if>
+            <if test="startOaAt != null">#{startOaAt},</if>
+            <if test="deadlineAt != null">#{deadlineAt},</if>
+            <if test="finishedAt != null">#{finishedAt},</if>
+            <if test="procStatus != null and procStatus != ''">#{procStatus},</if>
+            <if test="overallStatus != null and overallStatus != ''">#{overallStatus},</if>
+            <if test="clockStatus != null">#{clockStatus},</if>
+            <if test="clockStopReason != null">#{clockStopReason},</if>
+            <if test="suppFlag != null">#{suppFlag},</if>
+            <if test="suppStatus != null">#{suppStatus},</if>
+            <if test="suppNoticeAt != null">#{suppNoticeAt},</if>
+            <if test="suppNotifyAt != null">#{suppNotifyAt},</if>
+            <if test="suppSubmitDeadline != null">#{suppSubmitDeadline},</if>
+            <if test="suppReceiveAt != null">#{suppReceiveAt},</if>
+            <if test="consultFlag != null">#{consultFlag},</if>
+            <if test="consultStatus != null">#{consultStatus},</if>
+            <if test="consultStartAt != null">#{consultStartAt},</if>
+            <if test="consultDeadline != null">#{consultDeadline},</if>
+            <if test="consultReplyAt != null">#{consultReplyAt},</if>
+            <if test="extendFlag != null">#{extendFlag},</if>
+            <if test="extendStatus != null">#{extendStatus},</if>
+            <if test="extendDays != null">#{extendDays},</if>
+            <if test="extendNoticeAt != null">#{extendNoticeAt},</if>
+            <if test="extendEndAt != null">#{extendEndAt},</if>
+            <if test="revokeFlag != null">#{revokeFlag},</if>
+            <if test="revokeStatus != null and revokeStatus != ''">#{revokeStatus},</if>
+            <if test="revokeApplyAt != null">#{revokeApplyAt},</if>
+            <if test="revokeConfirmAt != null">#{revokeConfirmAt},</if>
+            <if test="revokeReason != null">#{revokeReason},</if>
+            <if test="revokeAt != null">#{revokeAt},</if>
+            <if test="answerFlag != null">#{answerFlag},</if>
+            <if test="answerAt != null">#{answerAt},</if>
+            <if test="answerInfo != null">#{answerInfo},</if>
+            <if test="answerCategory != null">#{answerCategory},</if>
+            <if test="answerSubCategory != null">#{answerSubCategory},</if>
+            <if test="answerFilePath != null">#{answerFilePath},</if>
+            <if test="answerPageCount != null">#{answerPageCount},</if>
+            <if test="mailNo != null">#{mailNo},</if>
+            <if test="oaTaskId != null">#{oaTaskId},</if>
+            <if test="hasPayment != null">#{hasPayment},</if>
+            <if test="hasReview != null">#{hasReview},</if>
+            <if test="hasLitigation != null">#{hasLitigation},</if>
+            <if test="bizColumn1 != null">#{bizColumn1},</if>
+            <if test="bizColumn2 != null">#{bizColumn2},</if>
+            <if test="bizColumn3 != null">#{bizColumn3},</if>
+            <if test="bizColumn4 != null">#{bizColumn4},</if>
+            <if test="bizColumn5 != null">#{bizColumn5},</if>
+            <if test="bizColumn6 != null">#{bizColumn6},</if>
+            <if test="bizColumn7 != null">#{bizColumn7},</if>
+            <if test="bizColumn8 != null">#{bizColumn8},</if>
+            SYSDATE,
+            <if test="createBy != null">#{createBy},</if>
+            SYSDATE,
+            <if test="updateBy != null">#{updateBy},</if>
+            <if test="remark != null">#{remark},</if>
+            <if test="deletedFlg != null">#{deletedFlg},</if>
+            <if test="deletedAt != null">#{deletedAt},</if>
+         </trim>
+    </insert>
+
+    <update id="updateXxgkProcOrder" parameterType="XxgkProcOrder">
+        update XXGK_PROC_ORDER
+        <trim prefix="SET" suffixOverrides=",">
+            <if test="applyNo != null and applyNo != ''">APPLY_NO = #{applyNo},</if>
+            <if test="orderNo != null and orderNo != ''">ORDER_NO = #{orderNo},</if>
+            <if test="orderYear != null">ORDER_YEAR = #{orderYear},</if>
+            <if test="orderSeq != null">ORDER_SEQ = #{orderSeq},</if>
+            <if test="isCarryOver != null">IS_CARRY_OVER = #{isCarryOver},</if>
+            <if test="carryFromYear != null">CARRY_FROM_YEAR = #{carryFromYear},</if>
+            <if test="procPriority != null">PROC_PRIORITY = #{procPriority},</if>
+            <if test="assignAt != null">ASSIGN_AT = #{assignAt},</if>
+            <if test="assignDept != null and assignDept != ''">ASSIGN_DEPT = #{assignDept},</if>
+            <if test="assignDeptHandler != null">ASSIGN_DEPT_HANDLER = #{assignDeptHandler},</if>
+            <if test="startOaAt != null">START_OA_AT = #{startOaAt},</if>
+            <if test="deadlineAt != null">DEADLINE_AT = #{deadlineAt},</if>
+            <if test="finishedAt != null">FINISHED_AT = #{finishedAt},</if>
+            <if test="procStatus != null and procStatus != ''">PROC_STATUS = #{procStatus},</if>
+            <if test="overallStatus != null and overallStatus != ''">OVERALL_STATUS = #{overallStatus},</if>
+            <if test="clockStatus != null">CLOCK_STATUS = #{clockStatus},</if>
+            <if test="clockStopReason != null">CLOCK_STOP_REASON = #{clockStopReason},</if>
+            <if test="suppFlag != null">SUPP_FLAG = #{suppFlag},</if>
+            <if test="suppStatus != null">SUPP_STATUS = #{suppStatus},</if>
+            <if test="suppNoticeAt != null">SUPP_NOTICE_AT = #{suppNoticeAt},</if>
+            <if test="suppNotifyAt != null">SUPP_NOTIFY_AT = #{suppNotifyAt},</if>
+            <if test="suppSubmitDeadline != null">SUPP_SUBMIT_DEADLINE = #{suppSubmitDeadline},</if>
+            <if test="suppReceiveAt != null">SUPP_RECEIVE_AT = #{suppReceiveAt},</if>
+            <if test="consultFlag != null">CONSULT_FLAG = #{consultFlag},</if>
+            <if test="consultStatus != null">CONSULT_STATUS = #{consultStatus},</if>
+            <if test="consultStartAt != null">CONSULT_START_AT = #{consultStartAt},</if>
+            <if test="consultDeadline != null">CONSULT_DEADLINE = #{consultDeadline},</if>
+            <if test="consultReplyAt != null">CONSULT_REPLY_AT = #{consultReplyAt},</if>
+            <if test="extendFlag != null">EXTEND_FLAG = #{extendFlag},</if>
+            <if test="extendStatus != null">EXTEND_STATUS = #{extendStatus},</if>
+            <if test="extendDays != null">EXTEND_DAYS = #{extendDays},</if>
+            <if test="extendNoticeAt != null">EXTEND_NOTICE_AT = #{extendNoticeAt},</if>
+            <if test="extendEndAt != null">EXTEND_END_AT = #{extendEndAt},</if>
+            <if test="revokeFlag != null">REVOKE_FLAG = #{revokeFlag},</if>
+            <if test="revokeStatus != null and revokeStatus != ''">REVOKE_STATUS = #{revokeStatus},</if>
+            <if test="revokeApplyAt != null">REVOKE_APPLY_AT = #{revokeApplyAt},</if>
+            <if test="revokeConfirmAt != null">REVOKE_CONFIRM_AT = #{revokeConfirmAt},</if>
+            <if test="revokeReason != null">REVOKE_REASON = #{revokeReason},</if>
+            <if test="revokeAt != null">REVOKE_AT = #{revokeAt},</if>
+            <if test="answerFlag != null">ANSWER_FLAG = #{answerFlag},</if>
+            <if test="answerAt != null">ANSWER_AT = #{answerAt},</if>
+            <if test="answerInfo != null">ANSWER_INFO = #{answerInfo},</if>
+            <if test="answerCategory != null">ANSWER_CATEGORY = #{answerCategory},</if>
+            <if test="answerSubCategory != null">ANSWER_SUB_CATEGORY = #{answerSubCategory},</if>
+            <if test="answerFilePath != null">ANSWER_FILE_PATH = #{answerFilePath},</if>
+            <if test="answerPageCount != null">ANSWER_PAGE_COUNT = #{answerPageCount},</if>
+            <if test="mailNo != null">MAIL_NO = #{mailNo},</if>
+            <if test="oaTaskId != null">OA_TASK_ID = #{oaTaskId},</if>
+            <if test="hasPayment != null">HAS_PAYMENT = #{hasPayment},</if>
+            <if test="hasReview != null">HAS_REVIEW = #{hasReview},</if>
+            <if test="hasLitigation != null">HAS_LITIGATION = #{hasLitigation},</if>
+            <if test="bizColumn1 != null">BIZ_COLUMN1 = #{bizColumn1},</if>
+            <if test="bizColumn2 != null">BIZ_COLUMN2 = #{bizColumn2},</if>
+            <if test="bizColumn3 != null">BIZ_COLUMN3 = #{bizColumn3},</if>
+            <if test="bizColumn4 != null">BIZ_COLUMN4 = #{bizColumn4},</if>
+            <if test="bizColumn5 != null">BIZ_COLUMN5 = #{bizColumn5},</if>
+            <if test="bizColumn6 != null">BIZ_COLUMN6 = #{bizColumn6},</if>
+            <if test="bizColumn7 != null">BIZ_COLUMN7 = #{bizColumn7},</if>
+            <if test="bizColumn8 != null">BIZ_COLUMN8 = #{bizColumn8},</if>
+            <if test="updateTime != null">UPDATE_TIME = #{updateTime},</if>
+            <if test="updateBy != null">UPDATE_BY = #{updateBy},</if>
+            <if test="remark != null">REMARK = #{remark},</if>
+            <if test="deletedFlg != null">DELETED_FLG = #{deletedFlg},</if>
+            <if test="deletedAt != null">DELETED_AT = #{deletedAt},</if>
+        </trim>
+        where ID = #{id}
+    </update>
+
+    <update id="deleteXxgkProcOrderById">
+        update XXGK_PROC_ORDER set DELETED_FLG = 1, DELETED_AT = SYSDATE, UPDATE_TIME = SYSDATE, UPDATE_BY = #{updateBy}
+        where ID = #{id}
+    </update>
+
+    <update id="deleteXxgkProcOrderByIds">
+        update XXGK_PROC_ORDER set DELETED_FLG = 1, DELETED_AT = SYSDATE, UPDATE_TIME = SYSDATE, UPDATE_BY = #{updateBy}
+        where ID in
+        <foreach item="id" collection="ids" open="(" separator="," close=")">
+            #{id}
+        </foreach>
+    </update>
+
+    <!-- 包含逻辑删除记录的ID查询（测试专用） -->
+    <select id="selectXxgkProcOrderByIdIncludeDeleted" parameterType="Long" resultMap="XxgkProcOrderResult">
+        <include refid="selectXxgkProcOrderVo"/>
+        where ID = #{id}
+    </select>
+
+    <!-- 按申请单号查询所有办理单（rebuildApplyAggregates 聚合用） -->
+    <select id="selectByApplyNo" parameterType="String" resultMap="XxgkProcOrderResult">
+        <include refid="selectXxgkProcOrderVo"/>
+        where APPLY_NO = #{applyNo} and DELETED_FLG = 0
+        order by ID asc
+    </select>
+
+    <!-- 按办理单号查询单条办理单（状态机 evaluate 用） -->
+    <select id="selectByOrderNo" parameterType="String" resultMap="XxgkProcOrderResult">
+        <include refid="selectXxgkProcOrderVo"/>
+        where ORDER_NO = #{orderNo} and DELETED_FLG = 0
+    </select>
+
+    <!-- 批量插入办理单（TransferOaRule 分拨到多个司局时用） -->
+    <insert id="batchInsertProcOrders" parameterType="java.util.List">
+        INSERT ALL
+        <foreach collection="list" item="o" separator=" ">
+            INTO XXGK_PROC_ORDER (
+                APPLY_NO, ORDER_NO, ORDER_YEAR, ORDER_SEQ, IS_CARRY_OVER, CARRY_FROM_YEAR,
+                PROC_PRIORITY, ASSIGN_AT, ASSIGN_DEPT, ASSIGN_DEPT_HANDLER, START_OA_AT, DEADLINE_AT,
+                FINISHED_AT, PROC_STATUS, CLOCK_STATUS, CLOCK_STOP_REASON,
+                SUPP_FLAG, SUPP_STATUS, SUPP_NOTICE_AT, SUPP_NOTIFY_AT, SUPP_SUBMIT_DEADLINE, SUPP_RECEIVE_AT,
+                CONSULT_FLAG, CONSULT_STATUS, CONSULT_START_AT, CONSULT_DEADLINE, CONSULT_REPLY_AT,
+                EXTEND_FLAG, EXTEND_STATUS, EXTEND_DAYS, EXTEND_NOTICE_AT, EXTEND_END_AT,
+                REVOKE_FLAG, REVOKE_STATUS, REVOKE_APPLY_AT, REVOKE_CONFIRM_AT, REVOKE_REASON, REVOKE_AT,
+                ANSWER_FLAG, ANSWER_AT, ANSWER_INFO, ANSWER_CATEGORY, ANSWER_SUB_CATEGORY,
+                ANSWER_FILE_PATH, ANSWER_PAGE_COUNT, OA_TASK_ID,
+                HAS_PAYMENT, HAS_REVIEW, HAS_LITIGATION,
+                BIZ_COLUMN1, BIZ_COLUMN2, BIZ_COLUMN3, BIZ_COLUMN4, BIZ_COLUMN5, BIZ_COLUMN6, BIZ_COLUMN7, BIZ_COLUMN8,
+                CREATE_TIME, CREATE_BY, UPDATE_TIME, UPDATE_BY, REMARK, DELETED_FLG, DELETED_AT
+            ) VALUES (
+                #{o.applyNo}, #{o.orderNo}, #{o.orderYear}, #{o.orderSeq}, #{o.isCarryOver}, #{o.carryFromYear},
+                #{o.procPriority}, #{o.assignAt}, #{o.assignDept}, #{o.assignDeptHandler}, #{o.startOaAt}, #{o.deadlineAt},
+                #{o.finishedAt}, #{o.procStatus}, #{o.clockStatus}, #{o.clockStopReason},
+                #{o.suppFlag}, #{o.suppStatus}, #{o.suppNoticeAt}, #{o.suppNotifyAt}, #{o.suppSubmitDeadline}, #{o.suppReceiveAt},
+                #{o.consultFlag}, #{o.consultStatus}, #{o.consultStartAt}, #{o.consultDeadline}, #{o.consultReplyAt},
+                #{o.extendFlag}, #{o.extendStatus}, #{o.extendDays}, #{o.extendNoticeAt}, #{o.extendEndAt},
+                #{o.revokeFlag}, #{o.revokeStatus}, #{o.revokeApplyAt}, #{o.revokeConfirmAt}, #{o.revokeReason}, #{o.revokeAt},
+                #{o.answerFlag}, #{o.answerAt}, #{o.answerInfo}, #{o.answerCategory}, #{o.answerSubCategory},
+                #{o.answerFilePath}, #{o.answerPageCount}, #{o.oaTaskId},
+                #{o.hasPayment}, #{o.hasReview}, #{o.hasLitigation},
+                #{o.bizColumn1}, #{o.bizColumn2}, #{o.bizColumn3}, #{o.bizColumn4}, #{o.bizColumn5}, #{o.bizColumn6}, #{o.bizColumn7}, #{o.bizColumn8},
+                #{o.createTime}, #{o.createBy}, #{o.updateTime}, #{o.updateBy}, #{o.remark}, #{o.deletedFlg}, #{o.deletedAt}
+            )
+        </foreach>
+        SELECT 1 FROM DUAL
+    </insert>
+
+    <!-- 查询指定年份已存在办理单的最大序号（全局，非按申请单隔离） -->
+    <select id="selectMaxOrderSeqByYear" parameterType="Integer" resultType="int">
+        SELECT COALESCE(MAX(ORDER_SEQ), 0)
+          FROM XXGK_PROC_ORDER
+         WHERE ORDER_YEAR = #{orderYear}
+           AND DELETED_FLG = 0
+    </select>
+
+    <!-- 人工调整文书序号的唯一性校验：同年同序号（排除被调整单自身），已删除单据占用序号不释放（与分拨取 MAX 口径一致） -->
+    <select id="countYearSeqConflict" resultType="int">
+        SELECT COUNT(1)
+          FROM XXGK_PROC_ORDER
+         WHERE ORDER_YEAR = #{orderYear}
+           AND ORDER_SEQ = #{orderSeq}
+           AND ORDER_NO != #{excludeOrderNo}
+           AND DELETED_FLG = 0
+    </select>
+</mapper>

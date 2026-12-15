@@ -1,0 +1,212 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.samr.xxgk.mapper.XxgkWorkCalendarMapper">
+
+    <resultMap type="com.samr.xxgk.domain.XxgkWorkCalendar" id="XxgkWorkCalendarResult">
+        <id     property="calendarDate"    column="CALENDAR_DATE"    />
+        <result property="isWorkday"       column="IS_WORKDAY"       />
+        <result property="dateType"        column="DATE_TYPE"        />
+        <result property="holidayName"     column="HOLIDAY_NAME"     />
+        <result property="calendarYear"    column="CALENDAR_YEAR"    />
+        <result property="calendarMonth"   column="CALENDAR_MONTH"   />
+        <result property="weekday"         column="WEEKDAY"          />
+        <result property="remark"          column="REMARK"           />
+        <result property="createTime"      column="CREATE_TIME"      />
+        <result property="updateTime"      column="UPDATE_TIME"      />
+        <result property="deletedFlg"      column="DELETED_FLG"      />
+        <result property="deletedAt"       column="DELETED_AT"       />
+    </resultMap>
+
+    <sql id="selectXxgkWorkCalendarVo">
+        select CALENDAR_DATE, IS_WORKDAY, DATE_TYPE, HOLIDAY_NAME,
+               CALENDAR_YEAR, CALENDAR_MONTH, WEEKDAY, REMARK,
+               CREATE_TIME, UPDATE_TIME, DELETED_FLG, DELETED_AT
+        from XXGK_WORK_CALENDAR
+    </sql>
+
+    <select id="selectXxgkWorkCalendarList" parameterType="com.samr.xxgk.domain.XxgkWorkCalendar" resultMap="XxgkWorkCalendarResult">
+        <include refid="selectXxgkWorkCalendarVo"/>
+        <where>
+            DELETED_FLG = 0
+            <if test="isWorkday != null">
+                and IS_WORKDAY = #{isWorkday}
+            </if>
+            <if test="dateType != null and dateType != ''">
+                and DATE_TYPE = #{dateType}
+            </if>
+            <if test="holidayName != null and holidayName != ''">
+                and HOLIDAY_NAME like concat('%', #{holidayName}, '%')
+            </if>
+            <if test="calendarYear != null">
+                and CALENDAR_YEAR = #{calendarYear}
+            </if>
+            <if test="calendarMonth != null">
+                and CALENDAR_MONTH = #{calendarMonth}
+            </if>
+            <if test="weekday != null">
+                and WEEKDAY = #{weekday}
+            </if>
+        </where>
+        order by CALENDAR_DATE asc
+    </select>
+
+    <select id="selectXxgkWorkCalendarByDate" parameterType="java.util.Date" resultMap="XxgkWorkCalendarResult">
+        <include refid="selectXxgkWorkCalendarVo"/>
+        where CALENDAR_DATE = #{calendarDate} and DELETED_FLG = 0
+    </select>
+
+    <select id="selectXxgkWorkCalendarByYear" parameterType="Integer" resultMap="XxgkWorkCalendarResult">
+        <include refid="selectXxgkWorkCalendarVo"/>
+        where CALENDAR_YEAR = #{year} and DELETED_FLG = 0
+        order by CALENDAR_DATE asc
+    </select>
+
+    <select id="selectXxgkWorkCalendarByYearMonth" resultMap="XxgkWorkCalendarResult">
+        <include refid="selectXxgkWorkCalendarVo"/>
+        where CALENDAR_YEAR = #{year} and CALENDAR_MONTH = #{month} and DELETED_FLG = 0
+        order by CALENDAR_DATE asc
+    </select>
+
+    <select id="countWorkdaysBetween" resultType="int">
+        select count(1)
+        from XXGK_WORK_CALENDAR
+        where CALENDAR_DATE between TRUNC(#{startDate}) and TRUNC(#{endDate})
+          and IS_WORKDAY = 1
+          and DELETED_FLG = 0
+    </select>
+
+    <select id="selectWorkdaysBetween" resultType="java.util.Date">
+        select CALENDAR_DATE
+        from XXGK_WORK_CALENDAR
+        where CALENDAR_DATE between TRUNC(#{startDate}) and TRUNC(#{endDate})
+          and IS_WORKDAY = 1
+          and DELETED_FLG = 0
+        order by CALENDAR_DATE asc
+    </select>
+
+    <select id="calculateDeadlineByWorkdays" resultType="java.util.Date">
+        select CALENDAR_DATE
+        from (
+            select CALENDAR_DATE, ROW_NUMBER() over (order by CALENDAR_DATE asc) as rn
+            from XXGK_WORK_CALENDAR
+            where CALENDAR_DATE &gt;= TRUNC(#{startDate})
+              and IS_WORKDAY = 1
+              and DELETED_FLG = 0
+        )
+        where rn = #{workdays}
+    </select>
+
+    <!--
+      查询基准日之后（不含当天）的第 N 个工作日
+      与 calculateDeadlineByWorkdays 的区别：使用严格大于 &gt; TRUNC(startDate)，跳过基准日当天。
+      用于受理日计算：受理日 = 提交日期之后的第 N 个工作日（提交日当天不计入）。
+    -->
+    <select id="findWorkdayAfter" resultType="java.util.Date">
+        select CALENDAR_DATE
+        from (
+            select CALENDAR_DATE, ROW_NUMBER() over (order by CALENDAR_DATE asc) as rn
+            from XXGK_WORK_CALENDAR
+            where CALENDAR_DATE &gt; TRUNC(#{startDate})
+              and IS_WORKDAY = 1
+              and DELETED_FLG = 0
+        )
+        where rn = #{workdays}
+    </select>
+
+    <select id="checkDateExists" parameterType="java.util.Date" resultType="int">
+        select count(1) from XXGK_WORK_CALENDAR where CALENDAR_DATE = #{calendarDate} and DELETED_FLG = 0
+    </select>
+
+    <insert id="insertXxgkWorkCalendar" parameterType="com.samr.xxgk.domain.XxgkWorkCalendar">
+        insert into XXGK_WORK_CALENDAR
+        <trim prefix="(" suffix=")" suffixOverrides=",">
+            CALENDAR_DATE,
+            <if test="isWorkday != null">IS_WORKDAY,</if>
+            <if test="dateType != null and dateType != ''">DATE_TYPE,</if>
+            <if test="holidayName != null">HOLIDAY_NAME,</if>
+            <if test="calendarYear != null">CALENDAR_YEAR,</if>
+            <if test="calendarMonth != null">CALENDAR_MONTH,</if>
+            <if test="weekday != null">WEEKDAY,</if>
+            <if test="remark != null">REMARK,</if>
+            <if test="deletedFlg != null">DELETED_FLG,</if>
+            <if test="createBy != null and createBy != ''">CREATE_BY,</if>
+            CREATE_TIME
+        </trim>
+        <trim prefix="values (" suffix=")" suffixOverrides=",">
+            #{calendarDate},
+            <if test="isWorkday != null">#{isWorkday},</if>
+            <if test="dateType != null and dateType != ''">#{dateType},</if>
+            <if test="holidayName != null">#{holidayName},</if>
+            <if test="calendarYear != null">#{calendarYear},</if>
+            <if test="calendarMonth != null">#{calendarMonth},</if>
+            <if test="weekday != null">#{weekday},</if>
+            <if test="remark != null">#{remark},</if>
+            <if test="deletedFlg != null">#{deletedFlg},</if>
+            <if test="createBy != null and createBy != ''">#{createBy},</if>
+            SYSDATE
+        </trim>
+    </insert>
+
+    <insert id="batchInsertXxgkWorkCalendar" parameterType="java.util.List">
+        insert into XXGK_WORK_CALENDAR
+        (CALENDAR_DATE, IS_WORKDAY, DATE_TYPE, HOLIDAY_NAME, CALENDAR_YEAR, CALENDAR_MONTH, WEEKDAY, REMARK, DELETED_FLG, CREATE_TIME)
+        values
+        <foreach collection="list" item="item" separator=",">
+            (#{item.calendarDate}, #{item.isWorkday}, #{item.dateType}, #{item.holidayName}, #{item.calendarYear}, #{item.calendarMonth}, #{item.weekday}, #{item.remark}, #{item.deletedFlg}, SYSDATE)
+        </foreach>
+    </insert>
+
+    <update id="updateXxgkWorkCalendar" parameterType="com.samr.xxgk.domain.XxgkWorkCalendar">
+        update XXGK_WORK_CALENDAR
+        <trim prefix="SET" suffixOverrides=",">
+            <if test="isWorkday != null">IS_WORKDAY = #{isWorkday},</if>
+            <if test="dateType != null and dateType != ''">DATE_TYPE = #{dateType},</if>
+            <if test="holidayName != null">HOLIDAY_NAME = #{holidayName},</if>
+            <if test="calendarYear != null">CALENDAR_YEAR = #{calendarYear},</if>
+            <if test="calendarMonth != null">CALENDAR_MONTH = #{calendarMonth},</if>
+            <if test="weekday != null">WEEKDAY = #{weekday},</if>
+            <if test="remark != null">REMARK = #{remark},</if>
+            <if test="updateBy != null and updateBy != ''">UPDATE_BY = #{updateBy},</if>
+            UPDATE_TIME = SYSDATE
+        </trim>
+        where CALENDAR_DATE = #{calendarDate}
+    </update>
+
+    <update id="deleteXxgkWorkCalendarByDate">
+        update XXGK_WORK_CALENDAR
+        set DELETED_FLG = 1,
+            DELETED_AT = SYSDATE,
+            UPDATE_TIME = SYSDATE,
+            UPDATE_BY = #{updateBy}
+        where CALENDAR_DATE = #{calendarDate}
+    </update>
+
+    <update id="deleteXxgkWorkCalendarByDates">
+        update XXGK_WORK_CALENDAR
+        set DELETED_FLG = 1,
+            DELETED_AT = SYSDATE,
+            UPDATE_TIME = SYSDATE,
+            UPDATE_BY = #{updateBy}
+        where CALENDAR_DATE in
+        <foreach item="date" collection="calendarDates" open="(" separator="," close=")">
+            #{date}
+        </foreach>
+    </update>
+
+    <update id="deleteXxgkWorkCalendarByYear">
+        update XXGK_WORK_CALENDAR
+        set DELETED_FLG = 1,
+            DELETED_AT = SYSDATE,
+            UPDATE_TIME = SYSDATE,
+            UPDATE_BY = #{updateBy}
+        where CALENDAR_YEAR = #{year}
+    </update>
+
+    <select id="selectXxgkWorkCalendarByDateIncludeDeleted" parameterType="java.util.Date" resultMap="XxgkWorkCalendarResult">
+        select CALENDAR_DATE, IS_WORKDAY, DATE_TYPE, HOLIDAY_NAME, CALENDAR_YEAR, CALENDAR_MONTH, WEEKDAY,
+               REMARK, CREATE_TIME, CREATE_BY, UPDATE_TIME, UPDATE_BY, DELETED_FLG, DELETED_AT
+        from XXGK_WORK_CALENDAR
+        where CALENDAR_DATE = #{calendarDate}
+    </select>
+
+</mapper>

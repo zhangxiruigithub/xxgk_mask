@@ -1,0 +1,209 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+    WAR 包打包专用 pom —— Tomcat / 东方通（TongWeb）等不自带 BouncyCastle 的外部容器
+    独立于 pom.xml（jar 构建）与 pom-war.xml（AAS9 构建），三选一按现场容器选用。
+
+    与 pom-war.xml（AAS9 版）的唯一差异：BouncyCastle 排除策略
+    ------------------------------------------------------------------
+    | 打包 POM          | 适用容器          | WAR 内 bcprov 策略              | WAR 自检（bcprov 匹配数） |
+    | pom-war.xml       | 金蝶 AAS9         | 全排除，依赖容器自带 jdk15on     | 0                          |
+    | pom-war-tomcat.xml| Tomcat / 东方通   | 保留 jdk15on:1.69 单版本进 WAR  | ≥1，且仅 1.69              |
+    ------------------------------------------------------------------
+
+    为什么 Tomcat 版要保留 jdk15on:1.69：
+      - Tomcat / 东方通不自带 bcprov，WAR 内必须自带，否则亚信 SDK 加解密、SM9、PDF 生成全部 ClassNotFoundException。
+      - 项目在 Samr-xxgk/pom.xml 显式声明了 bcprov-jdk15on:1.69 + bcpkix-jdk15on:1.69（SM9 用），
+        bcutil-jdk15on:1.69 由 bcpkix 传递引入。
+      - 排除 jdk14 系列（来自 flying-saucer-pdf → itext:2.1.7 传递）和 jdk16（亚信 SDK 传递），
+        是因为三者类路径都是 org.bouncycastle.*，共存会触发 SecurityException: signer information does not match。
+      - jdk15on 是 jdk14 / jdk16 的超集，1.69 覆盖 itext 与 SDK 对 BC 的需求——这与 AAS9 现状
+        （排除 jdk14/jdk16，用容器自带 jdk15on 运行）是等价路径，AAS9 已验证通过。
+
+    打包命令（先 install 公共模块，再用本 POM 打 WAR）：
+      mvn clean install -DskipTests -pl Samr-common,Samr-system,Samr-framework,Samr-xxgk
+      mvn -f Samr-admin/pom-war-tomcat.xml clean package -DskipTests -Pprod
+    产物：Samr-admin/target/Samr-admin.war
+-->
+<project xmlns="http://maven.apache.org/POM/4.0.0"
+         xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 http://maven.apache.org/xsd/maven-4.0.0.xsd">
+    <parent>
+        <artifactId>xxgk</artifactId>
+        <groupId>com.samr</groupId>
+        <version>1.0.0-RC1</version>
+    </parent>
+    <modelVersion>4.0.0</modelVersion>
+
+    <packaging>war</packaging>
+    <artifactId>Samr-admin</artifactId>
+
+    <description>
+        web服务入口（war 包部署到 Tomcat / 东方通等外部容器，WAR 内自带 BouncyCastle 1.69）
+    </description>
+
+    <dependencies>
+
+        <!-- spring-boot-devtools -->
+        <dependency>
+            <groupId>org.springframework.boot</groupId>
+            <artifactId>spring-boot-devtools</artifactId>
+            <optional>true</optional>
+        </dependency>
+
+        <!--
+            内置 Tomcat 声明为 provided
+            - 编译时可用（不影响开发）
+            - 打包时不打入 WEB-INF/lib（避免与外部 Tomcat 的 servlet-api 冲突）
+        -->
+        <dependency>
+            <groupId>org.springframework.boot</groupId>
+            <artifactId>spring-boot-starter-tomcat</artifactId>
+            <scope>provided</scope>
+        </dependency>
+
+        <!-- swagger3 -->
+        <dependency>
+            <groupId>io.springfox</groupId>
+            <artifactId>springfox-boot-starter</artifactId>
+        </dependency>
+
+        <dependency>
+            <groupId>io.swagger</groupId>
+            <artifactId>swagger-models</artifactId>
+            <version>1.6.2</version>
+        </dependency>
+
+        <!-- Mysql 驱动包 -->
+        <dependency>
+            <groupId>mysql</groupId>
+            <artifactId>mysql-connector-java</artifactId>
+        </dependency>
+
+        <!-- 达梦驱动 -->
+        <dependency>
+            <groupId>com.dameng</groupId>
+            <artifactId>DmJdbcDriver18</artifactId>
+            <version>8.1.2.192</version>
+        </dependency>
+
+        <!-- 核心模块 -->
+        <dependency>
+            <groupId>com.samr</groupId>
+            <artifactId>Samr-framework</artifactId>
+            <version>${samr.version}</version>
+        </dependency>
+
+        <!--
+            亚信统一认证 SDK：排除 bcprov-jdk16（1.46）。
+            SDK 随附 pom 为空依赖，但防御性排除 jdk16，避免与 jdk15on 类路径冲突。
+            jdk15on:1.69 是 jdk16 的超集，覆盖 SDK 的 BC 需求。
+        -->
+        <dependency>
+            <groupId>gov.zwfw.iam</groupId>
+            <artifactId>tacs-prod-sdk</artifactId>
+            <version>1.0.0</version>
+            <exclusions>
+                <exclusion>
+                    <groupId>org.bouncycastle</groupId>
+                    <artifactId>bcprov-jdk16</artifactId>
+                </exclusion>
+            </exclusions>
+        </dependency>
+
+        <!--
+            信息公开模块：Tomcat 版保留 jdk15on:1.69 进 WAR（SM9 + SDK + PDF 都需要 BC），
+            仅排除 jdk14 系列与 jdk16，防止多版本 BC 类路径冲突。
+            注意与 pom-war.xml（AAS9 版）的差异：AAS9 版连 jdk15on 也排除（用容器自带），本版保留。
+        -->
+        <dependency>
+            <groupId>com.samr</groupId>
+            <artifactId>Samr-xxgk</artifactId>
+            <version>${samr.version}</version>
+            <exclusions>
+                <!-- jdk14 系列：来自 flying-saucer-pdf → itext:2.1.7 传递，与 jdk15on 类路径冲突，排除 -->
+                <exclusion>
+                    <groupId>org.bouncycastle</groupId>
+                    <artifactId>bcprov-jdk14</artifactId>
+                </exclusion>
+                <exclusion>
+                    <groupId>org.bouncycastle</groupId>
+                    <artifactId>bcpkix-jdk14</artifactId>
+                </exclusion>
+                <exclusion>
+                    <groupId>org.bouncycastle</groupId>
+                    <artifactId>bcmail-jdk14</artifactId>
+                </exclusion>
+                <exclusion>
+                    <groupId>org.bouncycastle</groupId>
+                    <artifactId>bctsp-jdk14</artifactId>
+                </exclusion>
+                <!-- jdk16：亚信 SDK 传递，与 jdk15on 类路径冲突，排除 -->
+                <exclusion>
+                    <groupId>org.bouncycastle</groupId>
+                    <artifactId>bcprov-jdk16</artifactId>
+                </exclusion>
+            </exclusions>
+        </dependency>
+
+        <dependency>
+            <groupId>com.alibaba</groupId>
+            <artifactId>fastjson</artifactId>
+            <version>1.2.83</version>
+        </dependency>
+
+        <!-- 测试依赖（test scope 不影响打包） -->
+        <dependency>
+            <groupId>junit</groupId>
+            <artifactId>junit</artifactId>
+            <scope>test</scope>
+        </dependency>
+        <dependency>
+            <groupId>org.mockito</groupId>
+            <artifactId>mockito-core</artifactId>
+            <version>3.9.0</version>
+            <scope>test</scope>
+        </dependency>
+        <dependency>
+            <groupId>org.springframework</groupId>
+            <artifactId>spring-test</artifactId>
+            <version>5.3.27</version>
+            <scope>test</scope>
+        </dependency>
+        <dependency>
+            <groupId>org.springframework.boot</groupId>
+            <artifactId>spring-boot-starter-test</artifactId>
+            <scope>test</scope>
+        </dependency>
+    </dependencies>
+
+    <build>
+        <plugins>
+            <!--
+                spring-boot-maven-plugin：保留插件用于 devtools fork，但移除 repackage 执行
+                war 包部署到外部 Tomcat 时不需要可执行 war
+            -->
+            <plugin>
+                <groupId>org.springframework.boot</groupId>
+                <artifactId>spring-boot-maven-plugin</artifactId>
+                <version>2.1.1.RELEASE</version>
+                <configuration>
+                    <fork>true</fork>
+                </configuration>
+                <!-- 不配置 executions，跳过 repackage -->
+            </plugin>
+
+            <!-- maven-war-plugin：生成 war 包 -->
+            <plugin>
+                <groupId>org.apache.maven.plugins</groupId>
+                <artifactId>maven-war-plugin</artifactId>
+                <version>3.1.0</version>
+                <configuration>
+                    <failOnMissingWebXml>false</failOnMissingWebXml>
+                    <warName>${project.artifactId}</warName>
+                </configuration>
+            </plugin>
+        </plugins>
+        <finalName>${project.artifactId}</finalName>
+    </build>
+
+</project>

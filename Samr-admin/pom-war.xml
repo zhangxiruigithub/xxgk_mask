@@ -1,0 +1,212 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+    WAR 包打包专用 pom（独立于 pom.xml，不影响 jar 包构建）
+    打包命令：
+      mvn -f Samr-admin/pom-war.xml clean package -DskipTests
+
+    产物：Samr-admin/target/Samr-admin.war
+
+    部署到外部 Tomcat 时（如金蝶 AS9）：
+      - 将 Samr-admin.war 重命名为 xxgk.war（或对应 context path）后放入 webapps/
+      - 在 $CATALINA_HOME/bin/setenv.sh 中配置：
+        export JAVA_OPTS="$JAVA_OPTS -Dspring.profiles.active=druid,prod"
+        
+        mvn clean install -DskipTests -pl Samr-common,Samr-system,Samr-framework,Samr-xxgk
+        if ($LASTEXITCODE -ne 0) { Write-Host "依赖模块 install 失败"; exit 1 }
+        mvn -f Samr-admin/pom-war.xml clean package -DskipTests
+        if ($LASTEXITCODE -ne 0) { Write-Host "war 打包失败"; exit 1 }
+        Write-Host "war 包已生成：Samr-admin/target/Samr-admin.war"
+
+    与 pom.xml 的差异：
+      1. <packaging>war</packaging>（pom.xml 是 jar）
+      2. 显式声明 spring-boot-starter-tomcat 为 provided（防止内置 Tomcat 与外部 Tomcat 冲突）
+      3. 移除 spring-boot-maven-plugin 的 repackage 执行（外部容器启动，不需要可执行 war）
+      4. 保留 maven-war-plugin 配置（warName=Samr-admin，不强制 web.xml）
+-->
+<project xmlns="http://maven.apache.org/POM/4.0.0"
+         xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 http://maven.apache.org/xsd/maven-4.0.0.xsd">
+    <parent>
+        <artifactId>xxgk</artifactId>
+        <groupId>com.samr</groupId>
+        <version>1.0.0-RC1</version>
+    </parent>
+    <modelVersion>4.0.0</modelVersion>
+
+    <!-- 关键差异：war 包 -->
+    <packaging>war</packaging>
+    <artifactId>Samr-admin</artifactId>
+
+    <description>
+        web服务入口（war 包部署到外部 Tomcat）
+    </description>
+
+    <dependencies>
+
+        <!-- spring-boot-devtools -->
+        <dependency>
+            <groupId>org.springframework.boot</groupId>
+            <artifactId>spring-boot-devtools</artifactId>
+            <optional>true</optional>
+        </dependency>
+
+        <!--
+            内置 Tomcat 声明为 provided
+            - 编译时可用（不影响开发）
+            - 打包时不打入 WEB-INF/lib（避免与外部 Tomcat 的 servlet-api 冲突）
+        -->
+        <dependency>
+            <groupId>org.springframework.boot</groupId>
+            <artifactId>spring-boot-starter-tomcat</artifactId>
+            <scope>provided</scope>
+        </dependency>
+
+        <!-- swagger3 -->
+        <dependency>
+            <groupId>io.springfox</groupId>
+            <artifactId>springfox-boot-starter</artifactId>
+        </dependency>
+
+        <dependency>
+            <groupId>io.swagger</groupId>
+            <artifactId>swagger-models</artifactId>
+            <version>1.6.2</version>
+        </dependency>
+
+        <!-- Mysql 驱动包 -->
+        <dependency>
+            <groupId>mysql</groupId>
+            <artifactId>mysql-connector-java</artifactId>
+        </dependency>
+
+        <!-- 达梦驱动 -->
+        <dependency>
+            <groupId>com.dameng</groupId>
+            <artifactId>DmJdbcDriver18</artifactId>
+            <version>8.1.2.192</version>
+        </dependency>
+
+        <!-- 核心模块 -->
+        <dependency>
+            <groupId>com.samr</groupId>
+            <artifactId>Samr-framework</artifactId>
+            <version>${samr.version}</version>
+        </dependency>
+
+        <!-- 亚信统一认证接口 -->
+        <dependency>
+            <groupId>gov.zwfw.iam</groupId>
+            <artifactId>tacs-prod-sdk</artifactId>
+            <version>1.0.0</version>
+            <!-- 排除 bcprov-jdk16：金蝶 AAS 自带 bcprov-jdk15on，类路径完全相同，
+                 多版本 BC 会触发 SecurityException: signer information does not match。
+                 bcprov-jdk15on 是 jdk16 的超集，AAS 自带的版本可覆盖 SDK 需求。 -->
+            <exclusions>
+                <exclusion>
+                    <groupId>org.bouncycastle</groupId>
+                    <artifactId>bcprov-jdk16</artifactId>
+                </exclusion>
+            </exclusions>
+        </dependency>
+
+        <!-- 信息公开模块（排除 BC 多版本，防金蝶 AAS SecurityException） -->
+        <dependency>
+            <groupId>com.samr</groupId>
+            <artifactId>Samr-xxgk</artifactId>
+            <version>${samr.version}</version>
+            <exclusions>
+                <exclusion>
+                    <groupId>org.bouncycastle</groupId>
+                    <artifactId>bcprov-jdk15on</artifactId>
+                </exclusion>
+                <exclusion>
+                    <groupId>org.bouncycastle</groupId>
+                    <artifactId>bcpkix-jdk15on</artifactId>
+                </exclusion>
+                <exclusion>
+                    <groupId>org.bouncycastle</groupId>
+                    <artifactId>bcprov-jdk14</artifactId>
+                </exclusion>
+                <exclusion>
+                    <groupId>org.bouncycastle</groupId>
+                    <artifactId>bcpkix-jdk14</artifactId>
+                </exclusion>
+                <exclusion>
+                    <groupId>org.bouncycastle</groupId>
+                    <artifactId>bcmail-jdk14</artifactId>
+                </exclusion>
+                <exclusion>
+                    <groupId>org.bouncycastle</groupId>
+                    <artifactId>bctsp-jdk14</artifactId>
+                </exclusion>
+                <!-- 亚信 SDK 传递进来的 BC 1.46（bcprov-jdk16，类路径与 jdk15on 冲突）
+                     bcprov-jdk15on 是 jdk16 的超集，AAS 自带的版本可覆盖 SDK 需求 -->
+                <exclusion>
+                    <groupId>org.bouncycastle</groupId>
+                    <artifactId>bcprov-jdk16</artifactId>
+                </exclusion>
+            </exclusions>
+        </dependency>
+
+        <dependency>
+            <groupId>com.alibaba</groupId>
+            <artifactId>fastjson</artifactId>
+            <version>1.2.83</version>
+        </dependency>
+
+        <!-- 测试依赖（test scope 不影响打包） -->
+        <dependency>
+            <groupId>junit</groupId>
+            <artifactId>junit</artifactId>
+            <scope>test</scope>
+        </dependency>
+        <dependency>
+            <groupId>org.mockito</groupId>
+            <artifactId>mockito-core</artifactId>
+            <version>3.9.0</version>
+            <scope>test</scope>
+        </dependency>
+        <dependency>
+            <groupId>org.springframework</groupId>
+            <artifactId>spring-test</artifactId>
+            <version>5.3.27</version>
+            <scope>test</scope>
+        </dependency>
+        <dependency>
+            <groupId>org.springframework.boot</groupId>
+            <artifactId>spring-boot-starter-test</artifactId>
+            <scope>test</scope>
+        </dependency>
+    </dependencies>
+
+    <build>
+        <plugins>
+            <!--
+                spring-boot-maven-plugin：保留插件用于 devtools fork，但移除 repackage 执行
+                war 包部署到外部 Tomcat 时不需要可执行 war
+            -->
+            <plugin>
+                <groupId>org.springframework.boot</groupId>
+                <artifactId>spring-boot-maven-plugin</artifactId>
+                <version>2.1.1.RELEASE</version>
+                <configuration>
+                    <fork>true</fork>
+                </configuration>
+                <!-- 不配置 executions，跳过 repackage -->
+            </plugin>
+
+            <!-- maven-war-plugin：生成 war 包 -->
+            <plugin>
+                <groupId>org.apache.maven.plugins</groupId>
+                <artifactId>maven-war-plugin</artifactId>
+                <version>3.1.0</version>
+                <configuration>
+                    <failOnMissingWebXml>false</failOnMissingWebXml>
+                    <warName>${project.artifactId}</warName>
+                </configuration>
+            </plugin>
+        </plugins>
+        <finalName>${project.artifactId}</finalName>
+    </build>
+
+</project>

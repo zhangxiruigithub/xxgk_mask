@@ -1,0 +1,131 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.samr.xxgk.mapper.XxgkAuditOperLogMapper">
+    <resultMap type="com.samr.xxgk.domain.XxgkAuditOperLog" id="AuditOperLogResult">
+        <id     property="id"               column="ID"               />
+        <result property="applyNo"          column="APPLY_NO"         />
+        <result property="orderNo"          column="ORDER_NO"         />
+        <result property="procOrderId"      column="PROC_ORDER_ID"    />
+        <result property="auditType"       column="AUDIT_TYPE"        />
+        <result property="operationSummary" column="OPERATION_SUMMARY" />
+        <result property="diffDetail"      column="DIFF_DETAIL"       />
+        <result property="operatorId"      column="OPERATOR_ID"       />
+        <result property="operatorName"    column="OPERATOR_NAME"     />
+        <result property="operatorRole"    column="OPERATOR_ROLE"     />
+        <result property="operateAt"       column="OPERATE_AT"        />
+        <result property="operateIp"       column="OPERATE_IP"        />
+        <result property="displayFlg"      column="DISPLAY_FLG"       />
+        <result property="visibilityScope" column="VISIBILITY_SCOPE"  />
+        <result property="remark"          column="REMARK"            />
+        <result property="deletedFlg"      column="DELETED_FLG"       />
+        <result property="deletedAt"       column="DELETED_AT"        />
+        <result property="createTime"      column="CREATE_TIME"      />
+    </resultMap>
+
+    <insert id="insertAuditOperLog" parameterType="com.samr.xxgk.domain.XxgkAuditOperLog" useGeneratedKeys="true" keyProperty="id">
+        INSERT INTO XXGK_AUDIT_OPER_LOG
+        <trim prefix="(" suffix=")" suffixOverrides=",">
+            <if test="applyNo != null and applyNo != ''">APPLY_NO,</if>
+            <if test="orderNo != null and orderNo != ''">ORDER_NO,</if>
+            <if test="procOrderId != null">PROC_ORDER_ID,</if>
+            <if test="auditType != null and auditType != ''">AUDIT_TYPE,</if>
+            <if test="operationSummary != null and operationSummary != ''">OPERATION_SUMMARY,</if>
+            <if test="diffDetail != null and diffDetail != ''">DIFF_DETAIL,</if>
+            <if test="operatorId != null and operatorId != ''">OPERATOR_ID,</if>
+            <if test="operatorName != null and operatorName != ''">OPERATOR_NAME,</if>
+            <if test="operatorRole != null and operatorRole != ''">OPERATOR_ROLE,</if>
+            <if test="operateAt != null">OPERATE_AT,</if>
+            <if test="operateIp != null and operateIp != ''">OPERATE_IP,</if>
+            <if test="displayFlg != null">DISPLAY_FLG,</if>
+            <if test="visibilityScope != null and visibilityScope != ''">VISIBILITY_SCOPE,</if>
+            <if test="remark != null and remark != ''">REMARK,</if>
+            DELETED_FLG,
+            DELETED_AT,
+            CREATE_TIME,
+        </trim>
+        <trim prefix="values (" suffix=")" suffixOverrides=",">
+            <if test="applyNo != null and applyNo != ''">#{applyNo},</if>
+            <if test="orderNo != null and orderNo != ''">#{orderNo},</if>
+            <if test="procOrderId != null">#{procOrderId},</if>
+            <if test="auditType != null and auditType != ''">#{auditType},</if>
+            <if test="operationSummary != null and operationSummary != ''">#{operationSummary},</if>
+            <if test="diffDetail != null and diffDetail != ''">#{diffDetail},</if>
+            <if test="operatorId != null and operatorId != ''">#{operatorId},</if>
+            <if test="operatorName != null and operatorName != ''">#{operatorName},</if>
+            <if test="operatorRole != null and operatorRole != ''">#{operatorRole},</if>
+            <if test="operateAt != null">#{operateAt},</if>
+            <if test="operateIp != null and operateIp != ''">#{operateIp},</if>
+            <if test="displayFlg != null">#{displayFlg},</if>
+            <if test="visibilityScope != null and visibilityScope != ''">#{visibilityScope},</if>
+            <if test="remark != null and remark != ''">#{remark},</if>
+            0,
+            '1970-01-01 00:00:00',
+            CURRENT_TIMESTAMP,
+        </trim>
+    </insert>
+
+    <select id="selectByApplyNo" parameterType="String" resultMap="AuditOperLogResult">
+        SELECT * FROM XXGK_AUDIT_OPER_LOG
+        WHERE APPLY_NO = #{applyNo} AND DELETED_FLG = 0
+        ORDER BY OPERATE_AT DESC
+    </select>
+
+    <select id="selectByOrderNo" parameterType="String" resultMap="AuditOperLogResult">
+        SELECT * FROM XXGK_AUDIT_OPER_LOG
+        WHERE ORDER_NO = #{orderNo} AND DELETED_FLG = 0
+        ORDER BY OPERATE_AT DESC
+    </select>
+
+    <select id="selectByApplyNoAndDisplay" resultMap="AuditOperLogResult">
+        SELECT * FROM XXGK_AUDIT_OPER_LOG
+        WHERE APPLY_NO = #{applyNo} AND DISPLAY_FLG = #{displayFlg} AND DELETED_FLG = 0
+        ORDER BY OPERATE_AT DESC
+    </select>
+
+    <sql id="selectAuditOperLogVo">
+        SELECT ID, APPLY_NO, ORDER_NO, PROC_ORDER_ID, AUDIT_TYPE, OPERATION_SUMMARY, DIFF_DETAIL,
+               OPERATOR_ID, OPERATOR_NAME, OPERATOR_ROLE, OPERATE_AT, OPERATE_IP,
+               DISPLAY_FLG, VISIBILITY_SCOPE, REMARK, DELETED_FLG, DELETED_AT, CREATE_TIME
+        FROM XXGK_AUDIT_OPER_LOG
+    </sql>
+
+    <select id="selectAuditOperLogList" parameterType="com.samr.xxgk.domain.XxgkAuditOperLog" resultMap="AuditOperLogResult">
+        <include refid="selectAuditOperLogVo"/>
+        <where>
+            DELETED_FLG = 0
+            <if test="applyNo != null and applyNo != ''"> and APPLY_NO = #{applyNo}</if>
+            <if test="orderNo != null and orderNo != ''"> and ORDER_NO = #{orderNo}</if>
+            <if test="auditType != null and auditType != ''"> and AUDIT_TYPE = #{auditType}</if>
+            <if test="operatorId != null and operatorId != ''"> and OPERATOR_ID = #{operatorId}</if>
+            <if test="operatorName != null and operatorName != ''"> and OPERATOR_NAME like concat('%', #{operatorName}, '%')</if>
+            <if test="operatorRole != null and operatorRole != ''"> and OPERATOR_ROLE = #{operatorRole}</if>
+            <!-- 20261122 关键字模糊查询：操作摘要/申请单号/操作人/办理单号 四列 OR 命中，OR 整体加括号防止与其他 AND 串味 -->
+            <if test="keyword != null and keyword != ''">
+                and (OPERATION_SUMMARY like concat('%', #{keyword}, '%')
+                     or APPLY_NO like concat('%', #{keyword}, '%')
+                     or OPERATOR_NAME like concat('%', #{keyword}, '%')
+                     or ORDER_NO like concat('%', #{keyword}, '%'))
+            </if>
+        </where>
+        ORDER BY OPERATE_AT DESC
+    </select>
+
+    <select id="selectAuditOperLogById" parameterType="Long" resultMap="AuditOperLogResult">
+        <include refid="selectAuditOperLogVo"/>
+        WHERE ID = #{id} AND DELETED_FLG = 0
+    </select>
+
+    <update id="deleteAuditOperLogByIds">
+        UPDATE XXGK_AUDIT_OPER_LOG SET DELETED_FLG = 1, DELETED_AT = SYSDATE, UPDATE_TIME = SYSDATE, UPDATE_BY = #{updateBy}
+        WHERE ID IN
+        <foreach item="id" collection="ids" open="(" separator="," close=")">
+            #{id}
+        </foreach>
+    </update>
+
+    <select id="selectAuditOperLogByIdIncludeDeleted" parameterType="Long" resultMap="AuditOperLogResult">
+        <include refid="selectAuditOperLogVo"/>
+        WHERE ID = #{id}
+    </select>
+
+</mapper>

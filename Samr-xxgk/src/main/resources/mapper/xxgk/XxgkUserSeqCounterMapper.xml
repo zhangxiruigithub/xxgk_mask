@@ -1,0 +1,43 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+"http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.samr.xxgk.mapper.XxgkUserSeqCounterMapper">
+
+    <resultMap type="com.samr.xxgk.domain.XxgkUserSeqCounter" id="XxgkUserMonthSeqCounterResult">
+        <result property="seqType"     column="SEQ_TYPE"     />
+        <result property="userName"    column="USER_NAME"      />
+        <result property="seqYear"     column="SEQ_YEAR"     />
+        <result property="seqMonth"    column="SEQ_MONTH"    />
+        <result property="currentSeq"  column="CURRENT_SEQ"  />
+        <result property="updateTime"  column="UPDATE_TIME"  />
+    </resultMap>
+
+    <!-- 行锁查询，保证并发安全 -->
+    <select id="selectForUpdate" resultMap="XxgkUserMonthSeqCounterResult">
+        SELECT SEQ_TYPE, USER_NAME, SEQ_YEAR, SEQ_MONTH, CURRENT_SEQ, UPDATE_TIME
+        FROM XXGK_USER_MONTH_SEQ
+        WHERE SEQ_TYPE  = #{seqType}
+          AND USER_NAME   = #{userName}
+          AND SEQ_YEAR  = #{seqYear}
+          AND SEQ_MONTH = #{seqMonth}
+        FOR UPDATE
+    </select>
+
+    <insert id="insertCounter">
+        INSERT INTO XXGK_USER_MONTH_SEQ
+            (SEQ_TYPE, USER_NAME, SEQ_YEAR, SEQ_MONTH, CURRENT_SEQ, UPDATE_TIME)
+        VALUES
+            (#{seqType}, #{userName}, #{seqYear}, #{seqMonth}, #{currentSeq}, SYSDATE)
+    </insert>
+
+    <update id="updateSeq">
+        UPDATE XXGK_USER_MONTH_SEQ
+        SET CURRENT_SEQ = #{currentSeq}, UPDATE_TIME = SYSDATE
+        WHERE SEQ_TYPE  = #{seqType}
+          AND USER_NAME = #{userName}
+          AND SEQ_YEAR  = #{seqYear}
+          AND SEQ_MONTH = #{seqMonth}
+    </update>
+
+</mapper>

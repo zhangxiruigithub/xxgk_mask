@@ -1,0 +1,230 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.samr.xxgk.mapper.XxgkAttachMapper">
+    <resultMap type="com.samr.xxgk.domain.XxgkAttach" id="XxgkAttachResult">
+        <id     property="id"              column="ID"              />
+        <result property="applyNo"         column="APPLY_NO"        />
+        <result property="orderNo"         column="ORDER_NO"        />
+        <result property="bizOperId"       column="BIZ_OPER_ID"     />
+        <result property="storageType"     column="STORAGE_TYPE"    />
+        <result property="localPath"       column="LOCAL_PATH"      />
+        <result property="bucketId"        column="BUCKET_ID"       />
+        <result property="objectKey"       column="OBJECT_KEY"      />
+        <result property="objectId"        column="OBJECT_ID"       />
+        <result property="previewUrl"      column="PREVIEW_URL"     />
+        <result property="fileName"        column="FILE_NAME"       />
+        <result property="fileSize"        column="FILE_SIZE"       />
+        <result property="fileExt"         column="FILE_EXT"        />
+        <result property="contentType"     column="CONTENT_TYPE"    />
+        <result property="pageCount"       column="PAGE_COUNT"      />
+        <result property="attachType"      column="ATTACH_TYPE"     />
+        <result property="attachSource"    column="ATTACH_SOURCE"   />
+        <result property="uploadStatus"    column="UPLOAD_STATUS"   />
+        <result property="displayFlg"      column="DISPLAY_FLG"     />
+        <result property="downloadCount"   column="DOWNLOAD_COUNT"  />
+        <result property="createBy"        column="CREATE_BY"       />
+        <result property="createTime"      column="CREATE_TIME"     />
+        <result property="updateBy"        column="UPDATE_BY"       />
+        <result property="updateTime"      column="UPDATE_TIME"     />
+        <result property="deletedFlg"      column="DELETED_FLG"     />
+        <result property="deletedAt"       column="DELETED_AT"      />
+    </resultMap>
+
+    <insert id="insertAttach" parameterType="com.samr.xxgk.domain.XxgkAttach" useGeneratedKeys="true" keyProperty="id">
+        INSERT INTO XXGK_ATTACH
+        <trim prefix="(" suffix=")" suffixOverrides=",">
+            <if test="applyNo != null and applyNo != ''">APPLY_NO,</if>
+            <if test="orderNo != null and orderNo != ''">ORDER_NO,</if>
+            <if test="bizOperId != null">BIZ_OPER_ID,</if>
+            <if test="storageType != null and storageType != ''">STORAGE_TYPE,</if>
+            <if test="localPath != null and localPath != ''">LOCAL_PATH,</if>
+            <if test="bucketId != null and bucketId != ''">BUCKET_ID,</if>
+            <if test="objectKey != null and objectKey != ''">OBJECT_KEY,</if>
+            <if test="objectId != null and objectId != ''">OBJECT_ID,</if>
+            <if test="previewUrl != null and previewUrl != ''">PREVIEW_URL,</if>
+            <if test="fileName != null and fileName != ''">FILE_NAME,</if>
+            <if test="fileSize != null">FILE_SIZE,</if>
+            <if test="fileExt != null and fileExt != ''">FILE_EXT,</if>
+            <if test="contentType != null and contentType != ''">CONTENT_TYPE,</if>
+            <if test="pageCount != null">PAGE_COUNT,</if>
+            <if test="attachType != null and attachType != ''">ATTACH_TYPE,</if>
+            <if test="attachSource != null and attachSource != ''">ATTACH_SOURCE,</if>
+            <if test="uploadStatus != null">UPLOAD_STATUS,</if>
+            <if test="displayFlg != null">DISPLAY_FLG,</if>
+            <if test="downloadCount != null">DOWNLOAD_COUNT,</if>
+            CREATE_BY,
+            DELETED_FLG,
+            CREATE_TIME,
+            UPDATE_TIME,
+        </trim>
+        <trim prefix="values (" suffix=")" suffixOverrides=",">
+            <if test="applyNo != null and applyNo != ''">#{applyNo},</if>
+            <if test="orderNo != null and orderNo != ''">#{orderNo},</if>
+            <if test="bizOperId != null">#{bizOperId},</if>
+            <if test="storageType != null and storageType != ''">#{storageType},</if>
+            <if test="localPath != null and localPath != ''">#{localPath},</if>
+            <if test="bucketId != null and bucketId != ''">#{bucketId},</if>
+            <if test="objectKey != null and objectKey != ''">#{objectKey},</if>
+            <if test="objectId != null and objectId != ''">#{objectId},</if>
+            <if test="previewUrl != null and previewUrl != ''">#{previewUrl},</if>
+            <if test="fileName != null and fileName != ''">#{fileName},</if>
+            <if test="fileSize != null">#{fileSize},</if>
+            <if test="fileExt != null and fileExt != ''">#{fileExt},</if>
+            <if test="contentType != null and contentType != ''">#{contentType},</if>
+            <if test="pageCount != null">#{pageCount},</if>
+            <if test="attachType != null and attachType != ''">#{attachType},</if>
+            <if test="attachSource != null and attachSource != ''">#{attachSource},</if>
+            <if test="uploadStatus != null">#{uploadStatus},</if>
+            <if test="displayFlg != null">#{displayFlg},</if>
+            <if test="downloadCount != null">#{downloadCount},</if>
+            #{createBy},
+            0,
+            SYSDATE,
+            SYSDATE,
+        </trim>
+    </insert>
+
+    <update id="updateAttach" parameterType="com.samr.xxgk.domain.XxgkAttach">
+        UPDATE XXGK_ATTACH
+        <set>
+            <if test="applyNo != null and applyNo != ''">APPLY_NO = #{applyNo},</if>
+            <if test="orderNo != null and orderNo != ''">ORDER_NO = #{orderNo},</if>
+            <if test="bizOperId != null">BIZ_OPER_ID = #{bizOperId},</if>
+            <if test="storageType != null and storageType != ''">STORAGE_TYPE = #{storageType},</if>
+            <if test="localPath != null">LOCAL_PATH = #{localPath},</if>
+            <if test="bucketId != null and bucketId != ''">BUCKET_ID = #{bucketId},</if>
+            <if test="objectKey != null">OBJECT_KEY = #{objectKey},</if>
+            <if test="objectId != null">OBJECT_ID = #{objectId},</if>
+            <if test="previewUrl != null and previewUrl != ''">PREVIEW_URL = #{previewUrl},</if>
+            <if test="fileName != null and fileName != ''">FILE_NAME = #{fileName},</if>
+            <if test="fileSize != null">FILE_SIZE = #{fileSize},</if>
+            <if test="fileExt != null and fileExt != ''">FILE_EXT = #{fileExt},</if>
+            <if test="contentType != null and contentType != ''">CONTENT_TYPE = #{contentType},</if>
+            <if test="pageCount != null">PAGE_COUNT = #{pageCount},</if>
+            <if test="attachType != null and attachType != ''">ATTACH_TYPE = #{attachType},</if>
+            <if test="attachSource != null and attachSource != ''">ATTACH_SOURCE = #{attachSource},</if>
+            <if test="uploadStatus != null">UPLOAD_STATUS = #{uploadStatus},</if>
+            <if test="displayFlg != null">DISPLAY_FLG = #{displayFlg},</if>
+            <if test="downloadCount != null">DOWNLOAD_COUNT = #{downloadCount},</if>
+            <if test="updateBy != null and updateBy != ''">UPDATE_BY = #{updateBy},</if>
+            UPDATE_TIME = SYSDATE,
+        </set>
+        WHERE ID = #{id} AND DELETED_FLG = 0
+    </update>
+
+    <select id="selectAttachById" parameterType="Long" resultMap="XxgkAttachResult">
+        SELECT * FROM XXGK_ATTACH
+        WHERE ID = #{id} AND DELETED_FLG = 0
+    </select>
+
+    <select id="selectAttachList" parameterType="com.samr.xxgk.domain.XxgkAttach" resultMap="XxgkAttachResult">
+        SELECT * FROM XXGK_ATTACH
+        WHERE DELETED_FLG = 0
+        <if test="applyNo != null and applyNo != ''">AND APPLY_NO = #{applyNo}</if>
+        <if test="orderNo != null and orderNo != ''">AND ORDER_NO = #{orderNo}</if>
+        <if test="bizOperId != null">AND BIZ_OPER_ID = #{bizOperId}</if>
+        <if test="attachType != null and attachType != ''">AND ATTACH_TYPE = #{attachType}</if>
+        <if test="attachSource != null and attachSource != ''">AND ATTACH_SOURCE = #{attachSource}</if>
+        <if test="uploadStatus != null">AND UPLOAD_STATUS = #{uploadStatus}</if>
+        <if test="displayFlg != null">AND DISPLAY_FLG = #{displayFlg}</if>
+        ORDER BY CREATE_TIME DESC
+    </select>
+
+    <update id="deleteAttachById">
+        UPDATE XXGK_ATTACH
+        SET DELETED_FLG = 1,
+            DELETED_AT = SYSDATE,
+            UPDATE_BY = #{updateBy},
+            UPDATE_TIME = SYSDATE
+        WHERE ID = #{id}
+    </update>
+
+    <update id="deleteAttachByIds">
+        UPDATE XXGK_ATTACH
+        SET DELETED_FLG = 1,
+            DELETED_AT = SYSDATE,
+            UPDATE_BY = #{updateBy},
+            UPDATE_TIME = SYSDATE
+        WHERE ID IN
+        <foreach collection="ids" item="id" open="(" separator="," close=")">
+            #{id}
+        </foreach>
+    </update>
+
+    <update id="updateDownloadCount" parameterType="Long">
+        UPDATE XXGK_ATTACH
+        SET DOWNLOAD_COUNT = DOWNLOAD_COUNT + 1,
+            UPDATE_TIME = SYSDATE
+        WHERE ID = #{id} AND DELETED_FLG = 0
+    </update>
+
+    <update id="updatePreviewUrl">
+        UPDATE XXGK_ATTACH
+        SET PREVIEW_URL = #{previewUrl},
+            UPDATE_TIME = SYSDATE
+        WHERE ID = #{id} AND DELETED_FLG = 0
+    </update>
+
+    <update id="updatePageCount">
+        UPDATE XXGK_ATTACH
+        SET PAGE_COUNT = #{pageCount},
+            UPDATE_TIME = SYSDATE
+        WHERE ID = #{id} AND DELETED_FLG = 0
+    </update>
+
+    <select id="selectAttachByIdIncludeDeleted" parameterType="Long" resultMap="XxgkAttachResult">
+        SELECT * FROM XXGK_ATTACH
+        WHERE ID = #{id}
+    </select>
+
+    <!-- ★ 批量转正 temp 附件 -->
+    <!-- 把 apply_no=null 的 temp 附件和正式申请单关联起来 -->
+    <!-- 安全约束：WHERE 里必须加 APPLY_NO IS NULL AND DELETED_FLG = 0 -->
+    <!-- 防止把已转正的或已删除的记录改坏 -->
+    <!-- ★ 转正 = 只关联 applyNo，不改 attachType/attachSource（insertTemp 时已由前端配好） -->
+    <update id="batchPromoteTemp">
+        UPDATE XXGK_ATTACH
+           SET APPLY_NO    = #{applyNo},
+               UPDATE_TIME = SYSDATE,
+               UPDATE_BY   = #{updateBy}
+        <if test="orderNo != null and orderNo != ''">
+               , ORDER_NO = #{orderNo}
+        </if>
+         WHERE ID IN
+        <foreach collection="attachIds" item="id" open="(" separator="," close=")">
+            #{id}
+        </foreach>
+           AND (APPLY_NO IS NULL OR APPLY_NO = '')
+           AND DELETED_FLG = 0
+    </update>
+
+    <!-- ★ 物理删除 XXGK_ATTACH 记录 -->
+    <!-- 注意：调用前必须先物理删除磁盘/DCS 上的物理文件！ -->
+    <!-- 仅限用于 DELETED_FLG=1 且 apply_no 为空的孤儿清理 -->
+    <delete id="physicalDeleteByIds">
+        DELETE FROM XXGK_ATTACH
+         WHERE ID IN
+        <foreach collection="ids" item="id" open="(" separator="," close=")">
+            #{id}
+        </foreach>
+    </delete>
+
+    <!-- 人工调整文书序号：附件关联跟随刷新号（applyNo 限定范围；物理文件 FILE_PATH 不动） -->
+    <update id="updateOrderNoByApplyAndOld">
+        UPDATE XXGK_ATTACH
+           SET ORDER_NO = #{newOrderNo}
+         WHERE APPLY_NO = #{applyNo}
+           AND ORDER_NO = #{oldOrderNo}
+           AND DELETED_FLG = 0
+    </update>
+
+    <!-- 人工调整文书序号：重算申请书 PDF 显示文件名（新 oaDocNo + .pdf），仅改展示名，物理文件不动 -->
+    <update id="updateApplyPdfFileName">
+        UPDATE XXGK_ATTACH
+           SET FILE_NAME = #{newFileName}
+         WHERE APPLY_NO = #{applyNo}
+           AND ORDER_NO = #{newOrderNo}
+           AND ATTACH_TYPE = 'APPLY_PDF'
+           AND DELETED_FLG = 0
+    </update>
+</mapper>

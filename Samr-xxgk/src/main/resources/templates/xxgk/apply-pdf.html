@@ -1,0 +1,200 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8"/>
+    <style>
+        body {
+            font-family: 'SimSun', 'simsun', '宋体', serif;
+            font-size: 12pt;
+            margin: 40px 50px;
+            color: #000;
+        }
+        .title {
+            text-align: center;
+            font-size: 20pt;
+            font-weight: bold;
+            margin-bottom: 5px;
+        }
+        .header-info {
+            text-align: right;
+            font-size: 10pt;
+            margin-bottom: 20px;
+            color: #555;
+            display:none;
+        }
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-bottom: 10px;
+        }
+        td, th {
+            border: 1px solid #000;
+            padding: 6px 8px;
+            font-size: 11pt;
+            vertical-align: middle;
+        }
+        .label {
+            background-color: #f5f5f5;
+            font-weight: bold;
+            width: 120px;
+            text-align: center;
+        }
+        .label-narrow {
+            background-color: #f5f5f5;
+            font-weight: bold;
+            width: 80px;
+            text-align: center;
+        }
+        .value {
+            text-align: left;
+        }
+        .checkbox {
+            display: inline-block;
+            width: 14px;
+            height: 14px;
+            border: 1px solid #000;
+            margin-right: 3px;
+            text-align: center;
+            line-height: 14px;
+            font-size: 10pt;
+            vertical-align: middle;
+        }
+        .checked {
+            background-color: #000;
+            color: #fff;
+        }
+        .required {
+            color: red;
+            margin-right: 2px;
+        }
+        .section-header {
+            background-color: #e0e0e0;
+            text-align: center;
+            font-weight: bold;
+            font-size: 12pt;
+            padding: 6px;
+        }
+        .signature-area {
+            margin-top: 40px;
+            text-align: right;
+            font-size: 11pt;
+        }
+        .content-box {
+            min-height: 80px;
+        }
+        .info-row {
+            margin-bottom: 5px;
+            font-size: 10pt;
+        }
+    </style>
+</head>
+<body>
+
+    <!-- 标题 -->
+    <div class="title">市场监管总局政府信息公开申请表</div>
+
+    <!-- 表头信息 -->
+    <div class="header-info" >
+        <div>受理编号：<span th:text="${applyNo}"></span></div>
+        <div th:if="${oaDocNo != null and oaDocNo != ''}">OA文书号：<span th:text="${oaDocNo}"></span></div>
+    </div>
+
+    <!-- 申请人信息表 -->
+    <table>
+        <tr>
+            <td colspan="4" class="section-header">申请人信息</td>
+        </tr>
+
+        <!-- 公民部分 -->
+        <tr th:if="${isNature}">
+            <td class="label-narrow"><span class="required">*</span>姓名</td>
+            <td class="value" th:text="${natureName}"></td>
+            <td class="label-narrow">工作单位</td>
+            <td class="value" th:text="${natureOrgName}"></td>
+        </tr>
+        <tr th:if="${isNature}">
+            <td class="label-narrow"><span class="required">*</span>证件名称</td>
+            <td class="value" th:text="${natureIdcardTypeLabel}"></td>
+            <td class="label-narrow"><span class="required">*</span>证件号码</td>
+            <td class="value" th:text="${natureIdcardNo}"></td>
+        </tr>
+
+        <!-- 法人/其他组织部分 -->
+        <tr th:if="${isEnt}">
+            <td class="label-narrow"><span class="required">*</span>名称</td>
+            <td class="value" th:text="${entName}"></td>
+            <td class="label"><span class="required">*</span>组织机构代码</td>
+            <td class="value" th:text="${entCreditCode}"></td>
+        </tr>
+        <tr th:if="${isEnt}">
+            <td class="label-narrow"><span class="required">*</span>法人代表</td>
+            <td class="value" th:text="${entLegalPerson}"></td>
+            <td class="label"><span class="required">*</span>联系人姓名</td>
+            <td class="value" th:text="${entContactName}"></td>
+        </tr>
+
+        <!-- 通用联系方式（公民和法人都需要） -->
+        <tr>
+            <td class="label-narrow"><span class="required">*</span>联系电话</td>
+            <td class="value" th:text="${contactPhone}"></td>
+            <td class="label-narrow">传真</td>
+            <td class="value" th:text="${contactFax}"></td>
+        </tr>
+        <tr>
+            <td class="label-narrow"><span class="required">*</span>通信地址</td>
+            <td class="value" colspan="2" th:text="${contactAddress}"></td>
+            <td class="label-narrow" style="width:60px;">邮编 <span th:text="${contactZip}"></span></td>
+        </tr>
+        <tr>
+            <td class="label-narrow"><span class="required">*</span>电子邮箱</td>
+            <td class="value" colspan="3" th:text="${contactEmail}"></td>
+        </tr>
+    </table>
+
+    <!-- 申请信息表 -->
+    <table>
+        <tr>
+            <td colspan="4" class="section-header">申请信息情况</td>
+        </tr>
+        <tr>
+            <td class="label"><span class="required">*</span>所需信息的内容描述</td>
+            <td class="value content-box" colspan="3" th:text="${applyContent}"></td>
+        </tr>
+        <tr>
+            <td class="label">用途类型</td>
+            <td class="value" colspan="3" th:with="usageFallback=${applyUsage != '' and !#lists.contains(usageOptions.![dictValue], applyUsage)}">
+                <th:block th:each="opt : ${usageOptions}">
+                    <span class="checkbox" th:classappend="${opt.dictValue == applyUsage} ? 'checked'">
+                        <span th:if="${opt.dictValue == applyUsage}">√</span>
+                    </span><span th:text="${opt.dictLabel}"></span> &nbsp;&nbsp;
+                </th:block>
+                <!-- 兜底：当前值不在字典选项中时显示原始编码，防止历史/过渡值静默丢失 -->
+                <span th:if="${usageFallback}" class="checkbox checked"><span>√</span></span><span th:if="${usageFallback}" th:text="${applyUsage}"></span>
+            </td>
+        </tr>
+        <tr>
+            <td class="label">具体用途</td>
+            <td class="value" colspan="3" th:text="${applyPurpose}"></td>
+        </tr>
+        <tr>
+            <td class="label"><span class="required">*</span>政府信息的获取方式</td>
+            <td class="value" colspan="3" th:with="formatFallback=${applyInfoFormat != '' and !#lists.contains(formatOptions.![dictValue], applyInfoFormat)}">
+                <th:block th:each="opt : ${formatOptions}">
+                    <span class="checkbox" th:classappend="${opt.dictValue == applyInfoFormat} ? 'checked'">
+                        <span th:if="${opt.dictValue == applyInfoFormat}">√</span>
+                    </span><span th:text="${opt.dictLabel}"></span> &nbsp;&nbsp;
+                </th:block>
+                <!-- 兜底：当前值不在字典选项中时显示原始编码（EMAIL 逐步下线、字典未配置，历史数据借此保留展示） -->
+                <span th:if="${formatFallback}" class="checkbox checked"><span>√</span></span><span th:if="${formatFallback}" th:text="${applyInfoFormat}"></span>
+            </td>
+        </tr>
+    </table>
+
+    <!-- 签名区域 -->
+    <div class="signature-area">
+<!--        <p>申请人签名或者盖章：</p>-->
+        <p style="margin-top: 30px;">申请时间：<span th:text="${applyDate}"></span></p>
+    </div>
+
+</body>
+</html>

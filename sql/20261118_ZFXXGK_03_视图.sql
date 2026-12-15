@@ -1,0 +1,245 @@
+-- ZFXXGK 生产库初始化 03/04：视图（V_XXGK_APPLY_USER / V_XXGK_WORKBENCH）
+-- 前置：02 已执行；执行账号 ZFXXGK；可重复执行
+set SCHEMA ZFXXGK;
+-- 1/2 用户我的申请
+CREATE OR REPLACE VIEW V_XXGK_APPLY_USER AS
+SELECT
+    A."ID",
+    A."APPLY_NO",
+    A."APPLY_YEAR",
+    A."APPLY_SEQ",
+    A."APPLICANT_TYPE",
+    A."APPLICANT_UID",
+    A."NATURE_NAME",
+    A."NATURE_IDCARD_TYPE",
+    A."NATURE_IDCARD_NO",
+    A."NATURE_IDCARD_FRONT",
+    A."NATURE_IDCARD_BACK",
+    A."NATURE_ORG_NAME",
+    A."ENT_NAME",
+    A."ENT_TYPE",
+    A."ENT_CREDIT_CODE",
+    A."ENT_LEGAL_PERSON",
+    A."ENT_CONTACT_NAME",
+    A."ENT_LICENSE_PHOTO",
+    A."CONTACT_PHONE",
+    A."CONTACT_EMAIL",
+    A."CONTACT_ADDRESS",
+    A."CONTACT_ZIP",
+    A."CONTACT_FAX",
+    A."APPLY_SOURCE",
+    A."APPLY_CONTENT",
+    A."APPLY_USAGE",
+    A."APPLY_PURPOSE",
+    A."APPLY_INFO_FORMAT",
+    A."APPLY_AT",
+    A."HAS_ATTACHMENT",
+    A."RECEIVE_FLAG",
+    A."RECEIVE_USER",
+    A."RECEIVE_AT",
+    A."ACCEPT_AT",
+    A."DEADLINE_AT",
+    A."APPLY_STATUS",
+    A."FORM_VIEW_REMARK",
+    A."HAS_SUPP",
+    A."SUPP_STATUS",
+    A."SUPP_NOTICE_AT",
+    A."SUPP_NOTIFY_AT",
+    A."SUPP_SUBMIT_DEADLINE",
+    A."SUPP_UPLOAD_AT",
+    A."SUPP_RECEIVE_AT",
+    A."HAS_CONSULT",
+    A."HAS_EXTEND",
+    A."CONSULT_STATUS",
+    A."REVOKED_STATUS",
+    A."MAIL_NO",
+    A."CLOSE_REASON",
+    A."CLOSE_AT",
+    A."CLOSE_BY",
+    A."HAS_PAYMENT",
+    A."HAS_PROC_ORDER",
+    A."HAS_REVIEW",
+    A."HAS_LITIGATION",
+    A."OA_TASK_ID",
+    A."BIZ_COLUMN1",
+    A."BIZ_COLUMN2",
+    A."BIZ_COLUMN3",
+    A."BIZ_COLUMN4",
+    A."BIZ_COLUMN5",
+    A."ID_CARD_NO_SM",
+    A."ID_CARD_NO_MASK",
+    A."CONTACT_PHONE_SM",
+    A."CONTACT_PHONE_MASK",
+    A."MAIL_ADDRESS_SM",
+    A."MAIL_ADDRESS_MASK",
+    A."EMAIL_SM",
+    A."EMAIL_MASK",
+    A."CREATE_TIME",
+    A."CREATE_BY",
+    A."UPDATE_TIME",
+    A."UPDATE_BY",
+    A."DELETED_FLG",
+    A."DELETED_AT",
+    A."REMARK",
+    A."USER_APPLY_NO",
+    CASE
+        A.APPLICANT_TYPE WHEN 'NATURAL' THEN A.NATURE_NAME
+                         ELSE A.ENT_NAME
+        END AS "APPLICANT_NAME",
+    CASE
+        WHEN (A.APPLY_STATUS = 'PROCESSING'
+            AND A.SUPP_STATUS = 'WAIT_SUPP' ) THEN 'WAIT_SUPP'
+        WHEN A.APPLY_STATUS = 'NEED_MODIFY' THEN 'NEED_MODIFY'
+        WHEN (A.APPLY_STATUS IN ('TRANSFERRED', 'PROCESSING')
+            AND A.REVOKED_STATUS = 'NEGO_REVOKE' ) THEN 'NEGO_REVOKE'
+        WHEN A.APPLY_STATUS = 'ANSWERED' THEN 'ANSWERED'
+        WHEN A.APPLY_STATUS IN ('FINISHED', 'CLOSED') THEN 'ANSWERED'
+        WHEN A.APPLY_STATUS = 'REVOKED' THEN 'REVOKED'
+        WHEN A.APPLY_STATUS IN ('DRAFT', 'INPUT') THEN 'DRAFT'
+        WHEN A.APPLY_STATUS = 'SUBMITTED' THEN 'SUBMITTED'
+        WHEN A.APPLY_STATUS = 'ACCEPTED' THEN 'ACCEPTED'
+        WHEN A.APPLY_STATUS IN ('TRANSFERRED', 'PROCESSING') THEN 'PROCESSING'
+        ELSE 'PROCESSING'
+        END AS "OUTER_STATUS",
+    CASE
+        WHEN A.APPLY_STATUS IN ('DRAFT', 'NEED_MODIFY') THEN 1
+        ELSE 0
+        END AS "CAN_EDIT",
+    CASE
+        WHEN A.APPLY_STATUS IN ('DRAFT', 'NEED_MODIFY') THEN 1
+        ELSE 0
+        END AS "CAN_SUBMIT",
+    CASE
+        WHEN A.APPLY_STATUS IN ('DRAFT', 'NEED_MODIFY') THEN 1
+        ELSE 0
+        END AS "CAN_DELETE",
+    CASE
+        WHEN (A.APPLY_STATUS = 'PROCESSING'
+            AND A.SUPP_STATUS = 'WAIT_SUPP' ) THEN 1
+        ELSE 0
+        END AS "CAN_UPLOAD_SUPP",
+    CASE
+        WHEN (A.APPLY_STATUS = 'SUBMITTED'
+            OR (A.APPLY_STATUS IN ('ACCEPTED', 'TRANSFERRED', 'PROCESSING')
+                AND A.REVOKED_STATUS = 'NEGO_REVOKE' ) ) THEN 1
+        ELSE 0
+        END AS "CAN_REVOKE"
+FROM
+    XXGK_APPLY AS A
+WHERE
+    A.DELETED_FLG = 0;
+
+-- 2/2 管理员台账
+CREATE OR REPLACE VIEW V_XXGK_WORKBENCH AS
+SELECT
+    a.ID,
+    A.USER_APPLY_NO            AS USER_APPLY_NO,
+    A.APPLY_NO                 AS APPLY_NO,
+    A.APPLY_YEAR               AS APPLY_YEAR,
+    A.APPLY_SEQ                AS APPLY_SEQ,
+    A.APPLICANT_TYPE           AS APPLICANT_TYPE,
+    A.APPLICANT_UID            AS APPLICANT_UID,
+    CASE A.APPLICANT_TYPE
+        WHEN 'NATURAL' THEN A.NATURE_NAME
+        ELSE A.ENT_NAME
+        END                        AS APPLICANT_NAME,
+    A.CONTACT_PHONE            AS CONTACT_PHONE,
+    A.APPLY_SOURCE             AS APPLY_SOURCE,
+    A.APPLY_CONTENT            AS APPLY_CONTENT,
+    A.APPLY_AT                 AS APPLY_AT,
+    A.ACCEPT_AT                AS ACCEPT_AT,
+    A.DEADLINE_AT              AS DEADLINE_AT,
+    A.APPLY_STATUS             AS APPLY_STATUS,       -- 真实主状态(11值字典 apply_status)
+    A.SUPP_STATUS              AS SUPP_STATUS,        -- 补正子状态（真实存储）
+    A.CONSULT_STATUS           AS CONSULT_STATUS,     -- 征询子状态（真实存储）
+    A.REVOKED_STATUS           AS REVOKED_STATUS,     -- 撤销子状态（真实存储）
+    A.HAS_SUPP                 AS HAS_SUPP,
+    A.HAS_CONSULT              AS HAS_CONSULT,
+    A.HAS_EXTEND               AS HAS_EXTEND,
+    A.HAS_PROC_ORDER           AS HAS_PROC_ORDER,
+    A.CLOSE_REASON             AS CLOSE_REASON,
+    A.CLOSE_AT                 AS CLOSE_AT,
+    A.OA_TASK_ID               AS OA_TASK_ID,
+    A.MAIL_NO                  AS MAIL_NO,
+    A.REMARK                   AS REMARK,
+    A.CREATE_TIME              AS CREATE_TIME,
+    A.CREATE_BY                AS CREATE_BY,
+    A.UPDATE_TIME              AS UPDATE_TIME,
+    A.UPDATE_BY                AS UPDATE_BY,
+
+    AGG.PROC_ORDER_COUNT       AS PROC_ORDER_COUNT,
+    AGG.PROC_PRIORITY_AGG      AS PROC_PRIORITY_AGG,  -- 最坏优先级展示(9=紧急 > 1=普通)
+    AGG.FIRST_START_OA_AT      AS FIRST_START_OA_AT,  -- 最早OA开始时间
+    AGG.LATEST_FINISHED_AT       AS LATEST_FINISHED_AT,   -- 最晚办结时间
+    AGG.EARLIEST_DEADLINE      AS EARLIEST_DEADLINE,  -- 最早截止时间
+    AGG.LATEST_ANSWER_AT       AS LATEST_ANSWER_AT,   -- 最晚答复时间
+    AGG.LATEST_REVOKE_AT       AS LATEST_REVOKE_AT,   -- 最晚撤销时间
+
+    CASE
+        WHEN A.APPLY_STATUS IN ('ANSWERED','REVOKED','FINISHED')
+            THEN A.APPLY_STATUS
+        WHEN A.APPLY_STATUS NOT IN ('ANSWERED','REVOKED','FINISHED')
+            AND DATEDIFF(DAY, CAST(SYSDATE AS DATE), CAST(A.DEADLINE_AT AS DATE)) < 0
+            THEN 'EXPIRED'
+        WHEN A.APPLY_STATUS NOT IN ('ANSWERED','REVOKED','FINISHED')
+            AND A.DEADLINE_AT IS NOT NULL
+            AND (
+                 SELECT COUNT(*)
+                 FROM XXGK_WORK_CALENDAR wc
+                 WHERE wc.DELETED_FLG = 0
+                   AND wc.IS_WORKDAY = 1
+                   AND wc.CALENDAR_DATE > CAST(SYSDATE AS DATE)
+                   AND wc.CALENDAR_DATE <= CAST(A.DEADLINE_AT AS DATE)
+             ) BETWEEN 0 AND 5
+            THEN 'ABOUT_EXPIRE'
+        WHEN A.APPLY_STATUS = 'PROCESSING' AND A.SUPP_STATUS = 'SUPP_OVERDUE'
+            THEN 'SUPP_OVERDUE'
+        WHEN  A.APPLY_STATUS = 'PROCESSING' AND A.SUPP_STATUS = 'WAIT_SUPP'
+            THEN 'WAIT_SUPP'
+        WHEN A.APPLY_STATUS = 'PROCESSING' AND A.SUPP_STATUS = 'SUPP_COMPLETED'
+            THEN 'SUPP_COMPLETED'
+        WHEN  A.APPLY_STATUS = 'PROCESSING' AND A.CONSULT_STATUS = 'CONSULT_OVERDUE'
+            THEN 'CONSULT_OVERDUE'
+        WHEN  A.APPLY_STATUS = 'PROCESSING' AND A.CONSULT_STATUS = 'CONSULTING'
+            THEN 'CONSULTING'
+        WHEN A.APPLY_STATUS = 'PROCESSING' AND A.HAS_EXTEND = 1
+            THEN 'EXTENDING'
+        ELSE A.APPLY_STATUS
+        END                        AS INNER_STATUS,
+
+    CASE
+        WHEN A.APPLY_STATUS IN ('ANSWERED','REVOKED','FINISHED') THEN NULL
+        WHEN A.DEADLINE_AT IS NULL THEN NULL
+        ELSE (
+            SELECT COUNT(*)
+            FROM XXGK_WORK_CALENDAR wc
+            WHERE wc.DELETED_FLG = 0
+              AND wc.IS_WORKDAY = 1
+              AND wc.CALENDAR_DATE > CAST(SYSDATE AS DATE)
+              AND wc.CALENDAR_DATE <= CAST(A.DEADLINE_AT AS DATE)
+        )
+        END                        AS REMAIN_DAYS
+FROM XXGK_APPLY A
+         LEFT JOIN (
+    SELECT
+        P.APPLY_NO                                   AS APPLY_NO,
+        COUNT(1)                                     AS PROC_ORDER_COUNT,
+        MAX(P.PROC_PRIORITY)                         AS PROC_PRIORITY_AGG,
+        MIN(P.START_OA_AT)                           AS FIRST_START_OA_AT,
+        CASE
+            WHEN COUNT(P.FINISHED_AT) = COUNT(1)
+                THEN MAX(P.FINISHED_AT)
+            ELSE NULL
+            END                                          AS LATEST_FINISHED_AT,
+        MIN(P.DEADLINE_AT)                           AS EARLIEST_DEADLINE,
+        CASE
+            WHEN COUNT(P.ANSWER_AT) = COUNT(1)
+                THEN MAX(P.ANSWER_AT)
+            ELSE NULL
+            END                                          AS LATEST_ANSWER_AT,
+        MAX(P.REVOKE_AT)                             AS LATEST_REVOKE_AT
+    FROM XXGK_PROC_ORDER P
+    WHERE P.DELETED_FLG = 0
+    GROUP BY P.APPLY_NO
+) AGG ON A.APPLY_NO = AGG.APPLY_NO
+WHERE A.DELETED_FLG = 0 AND A.APPLY_STATUS NOT IN ('DRAFT');

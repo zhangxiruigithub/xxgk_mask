@@ -1,0 +1,314 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.samr.xxgk.mapper.XxgkUserMapper">
+    <resultMap type="com.samr.xxgk.domain.XxgkUser" id="XxgkUserResult">
+        <id     property="userId"              column="user_id"               />
+        <result property="authUserId"          column="auth_user_id"          />
+        <result property="authUserKey"         column="auth_user_key"         />
+        <result property="userType"            column="user_type"             />
+        <result property="natureName"          column="nature_name"           />
+        <result property="idCardType"          column="id_card_type"          />
+        <!-- 20261128 敏感字段改造：idCardNumber 明文列不再映射，统一读 idCardNumberMask / idCardNumberSm -->
+        <result property="certEffDate"         column="cert_eff_date"         />
+        <result property="certExpDate"         column="cert_exp_date"         />
+        <result property="userRealLvl"         column="user_real_lvl"         />
+        <result property="userBirthday"        column="user_birthday"         />
+        <result property="userSex"             column="user_sex"              />
+        <result property="userEdu"             column="user_edu"              />
+        <result property="userAlipay"          column="user_alipay"           />
+        <result property="userWeixin"          column="user_weixin"           />
+        <result property="userHomeAddress"     column="user_home_address"     />
+        <result property="userLifeAddress"     column="user_life_address"     />
+        <result property="userWork"            column="user_work"             />
+        <result property="userSsiNo"           column="user_ssi_no"           />
+        <result property="userSsiLocation"     column="user_ssi_location"     />
+        <result property="idCardPhotoFront"    column="id_card_photo_front"   />
+        <result property="idCardPhotoBack"     column="id_card_photo_back"    />
+        <result property="entName"             column="ent_name"              />
+        <result property="creditCode"          column="credit_code"           />
+        <result property="entType"             column="ent_type"              />
+        <result property="legalPerson"         column="legal_person"          />
+        <result property="legalCertType"       column="legal_cert_type"       />
+        <!-- 20261128 敏感字段改造：legalCertNo/legalMobile 明文列不再映射，统一读 legalCertNoMask/Sm、legalMobileMask/Sm -->
+        <result property="legalCertBeginDate"  column="legal_cert_begin_date" />
+        <result property="legalCertEndDate"    column="legal_cert_end_date"   />
+        <result property="corpStatus"          column="corp_status"           />
+        <result property="legalCertPath"       column="legal_cert_path"       />
+        <result property="contactPerson"       column="contact_person"        />
+        <result property="fax"                 column="fax"                   />
+        <result property="postalCode"          column="postal_code"           />
+        <!-- 20261128 敏感字段改造：phone/address/email 明文列不再映射，统一读对应 Mask/Sm -->
+        <result property="phoneMask"           column="phone_mask"            />
+        <result property="phoneSm"             column="phone_sm"              />
+        <result property="emailMask"           column="email_mask"            />
+        <result property="emailSm"             column="email_sm"              />
+        <result property="idCardNumberMask"    column="id_card_number_mask"   />
+        <result property="idCardNumberSm"      column="id_card_number_sm"     />
+        <result property="addressMask"         column="address_mask"          />
+        <result property="addressSm"           column="address_sm"            />
+        <result property="legalCertNoMask"     column="legal_cert_no_mask"    />
+        <result property="legalCertNoSm"       column="legal_cert_no_sm"      />
+        <!-- 20261128 敏感字段改造：法人手机号补 Mask 展示列（LEGAL_MOBILE_MASK），Sm 存密文 -->
+        <result property="legalMobileMask"      column="legal_mobile_mask"     />
+        <result property="legalMobileSm"        column="legal_mobile_sm"       />
+        <result property="syncTime"            column="sync_time"             />
+        <result property="createTime"          column="create_time"           />
+        <result property="createBy"            column="create_by"             />
+        <result property="updateTime"          column="update_time"           />
+        <result property="updateBy"            column="update_by"             />
+        <result property="deletedFlg"          column="deleted_flg"           />
+        <result property="deletedAt"           column="deleted_at"            />
+    </resultMap>
+
+    <sql id="selectXxgkUserVo">
+        select user_id, auth_user_id, auth_user_key, user_type,
+        nature_name, id_card_type, cert_eff_date, cert_exp_date,
+        user_real_lvl, user_birthday, user_sex, user_edu, user_alipay, user_weixin,
+        user_home_address, user_life_address, user_work, user_ssi_no, user_ssi_location,
+        id_card_photo_front, id_card_photo_back,
+        ent_name, credit_code, ent_type, legal_person, legal_cert_type,
+        legal_cert_begin_date, legal_cert_end_date, corp_status, legal_cert_path,
+        contact_person, fax, postal_code,
+        phone_mask, phone_sm, email_mask, email_sm,
+        id_card_number_mask, id_card_number_sm, address_mask, address_sm,
+        legal_cert_no_mask, legal_cert_no_sm,
+        legal_mobile_mask, legal_mobile_sm,
+        sync_time, create_time, create_by, update_time, update_by, deleted_flg, deleted_at
+        from xxgk_user
+    </sql>
+
+    <select id="selectBySsoUserId" parameterType="String" resultMap="XxgkUserResult">
+        <include refid="selectXxgkUserVo"/>
+        where auth_user_id = #{authUserId} and deleted_flg = 0
+    </select>
+
+    <select id="selectXxgkUserById" parameterType="Long" resultMap="XxgkUserResult">
+        <include refid="selectXxgkUserVo"/>
+        where user_id = #{userId} and deleted_flg = 0
+    </select>
+
+    <select id="selectXxgkUserList" parameterType="com.samr.xxgk.domain.XxgkUser" resultMap="XxgkUserResult">
+        <include refid="selectXxgkUserVo"/>
+        <where>
+            deleted_flg = 0
+            <if test="authUserId != null and authUserId != ''">
+                and auth_user_id = #{authUserId}
+            </if>
+            <if test="authUserKey != null and authUserKey != ''">
+                and auth_user_key = #{authUserKey}
+            </if>
+            <if test="userType != null and userType != ''">
+                and user_type = #{userType}
+            </if>
+            <if test="natureName != null and natureName != ''">
+                and nature_name like concat('%', #{natureName}, '%')
+            </if>
+            <!-- 20261128 敏感字段改造：证件号不再查明文列，前端只输后4位，查脱敏列后缀匹配 -->
+            <if test="idCardNumber != null and idCardNumber != ''">
+                and id_card_number_mask like concat('%', #{idCardNumber})
+            </if>
+            <if test="entName != null and entName != ''">
+                and ent_name like concat('%', #{entName}, '%')
+            </if>
+            <if test="creditCode != null and creditCode != ''">
+                and credit_code = #{creditCode}
+            </if>
+            <!-- 20261128 敏感字段改造：手机号/邮箱不再查明文列，前端只输后4位，查脱敏列后缀匹配 -->
+            <if test="phone != null and phone != ''">
+                and phone_mask like concat('%', #{phone})
+            </if>
+            <if test="email != null and email != ''">
+                and email_mask like concat('%', #{email})
+            </if>
+        </where>
+        order by create_time desc
+    </select>
+
+    <insert id="insertXxgkUser" parameterType="com.samr.xxgk.domain.XxgkUser" useGeneratedKeys="true" keyProperty="userId">
+        insert into xxgk_user
+        <trim prefix="(" suffix=")" suffixOverrides=",">
+            <if test="authUserId != null and authUserId != ''">auth_user_id,</if>
+            <if test="authUserKey != null and authUserKey != ''">auth_user_key,</if>
+            <if test="userType != null">user_type,</if>
+            <if test="natureName != null">nature_name,</if>
+            <if test="idCardType != null">id_card_type,</if>
+            <if test="certEffDate != null">cert_eff_date,</if>
+            <if test="certExpDate != null">cert_exp_date,</if>
+            <if test="userRealLvl != null">user_real_lvl,</if>
+            <if test="userBirthday != null">user_birthday,</if>
+            <if test="userSex != null">user_sex,</if>
+            <if test="userEdu != null">user_edu,</if>
+            <if test="userAlipay != null">user_alipay,</if>
+            <if test="userWeixin != null">user_weixin,</if>
+            <if test="userHomeAddress != null">user_home_address,</if>
+            <if test="userLifeAddress != null">user_life_address,</if>
+            <if test="userWork != null">user_work,</if>
+            <if test="userSsiNo != null">user_ssi_no,</if>
+            <if test="userSsiLocation != null">user_ssi_location,</if>
+            <if test="idCardPhotoFront != null">id_card_photo_front,</if>
+            <if test="idCardPhotoBack != null">id_card_photo_back,</if>
+            <if test="entName != null">ent_name,</if>
+            <if test="creditCode != null">credit_code,</if>
+            <if test="entType != null">ent_type,</if>
+            <if test="legalPerson != null">legal_person,</if>
+            <if test="legalCertType != null">legal_cert_type,</if>
+            <if test="legalCertBeginDate != null">legal_cert_begin_date,</if>
+            <if test="legalCertEndDate != null">legal_cert_end_date,</if>
+            <if test="corpStatus != null">corp_status,</if>
+            <if test="legalCertPath != null">legal_cert_path,</if>
+            <if test="contactPerson != null">contact_person,</if>
+            <if test="fax != null">fax,</if>
+            <if test="postalCode != null">postal_code,</if>
+            <if test="phoneMask != null">phone_mask,</if>
+            <if test="phoneSm != null">phone_sm,</if>
+            <if test="emailMask != null">email_mask,</if>
+            <if test="emailSm != null">email_sm,</if>
+            <if test="idCardNumberMask != null">id_card_number_mask,</if>
+            <if test="idCardNumberSm != null">id_card_number_sm,</if>
+            <if test="addressMask != null">address_mask,</if>
+            <if test="addressSm != null">address_sm,</if>
+            <if test="legalCertNoMask != null">legal_cert_no_mask,</if>
+            <if test="legalCertNoSm != null">legal_cert_no_sm,</if>
+            <if test="legalMobileMask != null">legal_mobile_mask,</if>
+            <if test="legalMobileSm != null">legal_mobile_sm,</if>
+            <if test="syncTime != null">sync_time,</if>
+            <if test="createBy != null">create_by,</if>
+            <if test="updateBy != null">update_by,</if>
+            deleted_flg,
+            create_time,
+            update_time,
+        </trim>
+        <trim prefix="values (" suffix=")" suffixOverrides=",">
+            <if test="authUserId != null and authUserId != ''">#{authUserId},</if>
+            <if test="authUserKey != null and authUserKey != ''">#{authUserKey},</if>
+            <if test="userType != null">#{userType},</if>
+            <if test="natureName != null">#{natureName},</if>
+            <if test="idCardType != null">#{idCardType},</if>
+            <if test="certEffDate != null">#{certEffDate},</if>
+            <if test="certExpDate != null">#{certExpDate},</if>
+            <if test="userRealLvl != null">#{userRealLvl},</if>
+            <if test="userBirthday != null">#{userBirthday},</if>
+            <if test="userSex != null">#{userSex},</if>
+            <if test="userEdu != null">#{userEdu},</if>
+            <if test="userAlipay != null">#{userAlipay},</if>
+            <if test="userWeixin != null">#{userWeixin},</if>
+            <if test="userHomeAddress != null">#{userHomeAddress},</if>
+            <if test="userLifeAddress != null">#{userLifeAddress},</if>
+            <if test="userWork != null">#{userWork},</if>
+            <if test="userSsiNo != null">#{userSsiNo},</if>
+            <if test="userSsiLocation != null">#{userSsiLocation},</if>
+            <if test="idCardPhotoFront != null">#{idCardPhotoFront},</if>
+            <if test="idCardPhotoBack != null">#{idCardPhotoBack},</if>
+            <if test="entName != null">#{entName},</if>
+            <if test="creditCode != null">#{creditCode},</if>
+            <if test="entType != null">#{entType},</if>
+            <if test="legalPerson != null">#{legalPerson},</if>
+            <if test="legalCertType != null">#{legalCertType},</if>
+            <if test="legalCertBeginDate != null">#{legalCertBeginDate},</if>
+            <if test="legalCertEndDate != null">#{legalCertEndDate},</if>
+            <if test="corpStatus != null">#{corpStatus},</if>
+            <if test="legalCertPath != null">#{legalCertPath},</if>
+            <if test="contactPerson != null">#{contactPerson},</if>
+            <if test="fax != null">#{fax},</if>
+            <if test="postalCode != null">#{postalCode},</if>
+            <if test="phoneMask != null">#{phoneMask},</if>
+            <if test="phoneSm != null">#{phoneSm},</if>
+            <if test="emailMask != null">#{emailMask},</if>
+            <if test="emailSm != null">#{emailSm},</if>
+            <if test="idCardNumberMask != null">#{idCardNumberMask},</if>
+            <if test="idCardNumberSm != null">#{idCardNumberSm},</if>
+            <if test="addressMask != null">#{addressMask},</if>
+            <if test="addressSm != null">#{addressSm},</if>
+            <if test="legalCertNoMask != null">#{legalCertNoMask},</if>
+            <if test="legalCertNoSm != null">#{legalCertNoSm},</if>
+            <if test="legalMobileMask != null">#{legalMobileMask},</if>
+            <if test="legalMobileSm != null">#{legalMobileSm},</if>
+            <if test="syncTime != null">#{syncTime},</if>
+            <if test="createBy != null">#{createBy},</if>
+            <if test="updateBy != null">#{updateBy},</if>
+            0,
+            SYSDATE,
+            SYSDATE,
+        </trim>
+    </insert>
+
+    <update id="updateXxgkUser" parameterType="com.samr.xxgk.domain.XxgkUser">
+        update xxgk_user
+        <trim prefix="SET" suffixOverrides=",">
+            <if test="authUserKey != null">auth_user_key = #{authUserKey},</if>
+            <if test="userType != null">user_type = #{userType},</if>
+            <if test="natureName != null">nature_name = #{natureName},</if>
+            <if test="idCardType != null">id_card_type = #{idCardType},</if>
+            <if test="certEffDate != null">cert_eff_date = #{certEffDate},</if>
+            <if test="certExpDate != null">cert_exp_date = #{certExpDate},</if>
+            <if test="userRealLvl != null">user_real_lvl = #{userRealLvl},</if>
+            <if test="userBirthday != null">user_birthday = #{userBirthday},</if>
+            <if test="userSex != null">user_sex = #{userSex},</if>
+            <if test="userEdu != null">user_edu = #{userEdu},</if>
+            <if test="userAlipay != null">user_alipay = #{userAlipay},</if>
+            <if test="userWeixin != null">user_weixin = #{userWeixin},</if>
+            <if test="userHomeAddress != null">user_home_address = #{userHomeAddress},</if>
+            <if test="userLifeAddress != null">user_life_address = #{userLifeAddress},</if>
+            <if test="userWork != null">user_work = #{userWork},</if>
+            <if test="userSsiNo != null">user_ssi_no = #{userSsiNo},</if>
+            <if test="userSsiLocation != null">user_ssi_location = #{userSsiLocation},</if>
+            <if test="idCardPhotoFront != null">id_card_photo_front = #{idCardPhotoFront},</if>
+            <if test="idCardPhotoBack != null">id_card_photo_back = #{idCardPhotoBack},</if>
+            <if test="entName != null">ent_name = #{entName},</if>
+            <if test="creditCode != null">credit_code = #{creditCode},</if>
+            <if test="entType != null">ent_type = #{entType},</if>
+            <if test="legalPerson != null">legal_person = #{legalPerson},</if>
+            <if test="legalCertType != null">legal_cert_type = #{legalCertType},</if>
+            <if test="legalCertBeginDate != null">legal_cert_begin_date = #{legalCertBeginDate},</if>
+            <if test="legalCertEndDate != null">legal_cert_end_date = #{legalCertEndDate},</if>
+            <if test="corpStatus != null">corp_status = #{corpStatus},</if>
+            <if test="legalCertPath != null">legal_cert_path = #{legalCertPath},</if>
+            <if test="contactPerson != null">contact_person = #{contactPerson},</if>
+            <if test="fax != null">fax = #{fax},</if>
+            <if test="postalCode != null">postal_code = #{postalCode},</if>
+            <if test="phoneMask != null">phone_mask = #{phoneMask},</if>
+            <if test="phoneSm != null">phone_sm = #{phoneSm},</if>
+            <if test="emailMask != null">email_mask = #{emailMask},</if>
+            <if test="emailSm != null">email_sm = #{emailSm},</if>
+            <if test="idCardNumberMask != null">id_card_number_mask = #{idCardNumberMask},</if>
+            <if test="idCardNumberSm != null">id_card_number_sm = #{idCardNumberSm},</if>
+            <if test="addressMask != null">address_mask = #{addressMask},</if>
+            <if test="addressSm != null">address_sm = #{addressSm},</if>
+            <if test="legalCertNoMask != null">legal_cert_no_mask = #{legalCertNoMask},</if>
+            <if test="legalCertNoSm != null">legal_cert_no_sm = #{legalCertNoSm},</if>
+            <if test="legalMobileMask != null">legal_mobile_mask = #{legalMobileMask},</if>
+            <if test="legalMobileSm != null">legal_mobile_sm = #{legalMobileSm},</if>
+            <if test="syncTime != null">sync_time = #{syncTime},</if>
+            <if test="updateBy != null">update_by = #{updateBy},</if>
+            update_time = SYSDATE,
+        </trim>
+        where auth_user_id = #{authUserId} and deleted_flg = 0
+    </update>
+
+    <update id="deleteXxgkUserById">
+        update xxgk_user
+        set deleted_flg = 1,
+            deleted_at = SYSDATE,
+            update_time = SYSDATE,
+            update_by = #{updateBy}
+        where user_id = #{userId}
+    </update>
+
+    <update id="deleteXxgkUserByIds">
+        update xxgk_user
+        set deleted_flg = 1,
+            deleted_at = SYSDATE,
+            update_time = SYSDATE,
+            update_by = #{updateBy}
+        where user_id in
+        <foreach collection="userIds" item="userId" open="(" separator="," close=")">
+            #{userId}
+        </foreach>
+    </update>
+
+    <select id="selectXxgkUserByIdIncludeDeleted" parameterType="Long" resultMap="XxgkUserResult">
+        <include refid="selectXxgkUserVo"/>
+        where user_id = #{userId}
+    </select>
+
+</mapper>

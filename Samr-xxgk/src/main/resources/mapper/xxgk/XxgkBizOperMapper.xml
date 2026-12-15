@@ -1,0 +1,149 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.samr.xxgk.mapper.XxgkBizOperMapper">
+
+    <resultMap type="XxgkBizOper" id="XxgkBizOperResult">
+        <id     property="id"              column="ID"              />
+        <result property="applyNo"         column="APPLY_NO"        />
+        <result property="orderNo"         column="ORDER_NO"        />
+        <result property="operType"        column="OPER_TYPE"       />
+        <result property="operCategory"    column="OPER_CATEGORY"   />
+        <result property="beforeStatus"    column="BEFORE_STATUS"   />
+        <result property="afterStatus"     column="AFTER_STATUS"    />
+        <result property="operAt"          column="OPER_AT"         />
+        <result property="operUserId"      column="OPER_USER_ID"    />
+        <result property="operUserName"    column="OPER_USER_NAME"  />
+        <result property="remark"          column="REMARK"          />
+        <result property="fileRequired"    column="FILE_REQUIRED"   />
+        <result property="fileStatus"      column="FILE_STATUS"     />
+        <result property="displayFlg"      column="DISPLAY_FLG"     />
+        <result property="bizColumn1"      column="BIZ_COLUMN1"     />
+        <result property="bizColumn2"      column="BIZ_COLUMN2"     />
+        <result property="bizColumn3"      column="BIZ_COLUMN3"     />
+        <result property="createTime"      column="CREATE_TIME"     />
+        <result property="updateTime"      column="UPDATE_TIME"     />
+        <result property="deletedFlg"      column="DELETED_FLG"     />
+        <result property="deletedAt"       column="DELETED_AT"      />
+    </resultMap>
+
+    <sql id="selectXxgkBizOperVo">
+        SELECT ID, APPLY_NO, ORDER_NO, OPER_TYPE, OPER_CATEGORY, BEFORE_STATUS, AFTER_STATUS,
+               OPER_AT, OPER_USER_ID, OPER_USER_NAME, REMARK, FILE_REQUIRED, FILE_STATUS,
+               DISPLAY_FLG, BIZ_COLUMN1, BIZ_COLUMN2, BIZ_COLUMN3, CREATE_TIME, UPDATE_TIME,
+               DELETED_FLG, DELETED_AT
+        FROM XXGK_BIZ_OPER
+        WHERE DELETED_FLG = 0
+    </sql>
+
+    <select id="selectById" parameterType="Long" resultMap="XxgkBizOperResult">
+        <include refid="selectXxgkBizOperVo" />
+        AND ID = #{id}
+    </select>
+
+    <select id="selectList" parameterType="com.samr.xxgk.dto.XxgkBizOperDto" resultMap="XxgkBizOperResult">
+        <!-- 20261122 修复双 WHERE 报错：公共片段 selectXxgkBizOperVo 已含 WHERE DELETED_FLG = 0，
+             条件必须以 AND 直接接续（同 selectById 写法），禁止再套 <where> 标签（会拼出第二个 WHERE） -->
+        <include refid="selectXxgkBizOperVo" />
+        <if test="applyNo != null and applyNo != ''">AND APPLY_NO LIKE CONCAT('%', #{applyNo}, '%')</if>
+        <if test="orderNo != null and orderNo != ''">AND ORDER_NO LIKE CONCAT('%', #{orderNo}, '%')</if>
+        <!-- 申请单号/办理单号合并查询：任一模糊命中即保留，OR 整体加括号防止与其他 AND 条件串味 -->
+        <if test="applyNoOrOrderNo != null and applyNoOrOrderNo != ''">
+            AND (APPLY_NO LIKE CONCAT('%', #{applyNoOrOrderNo}, '%') OR ORDER_NO LIKE CONCAT('%', #{applyNoOrOrderNo}, '%'))
+        </if>
+        <if test="operType != null and operType != ''">AND OPER_TYPE LIKE CONCAT('%', #{operType}, '%')</if>
+        <if test="operCategory != null and operCategory != ''">AND OPER_CATEGORY = #{operCategory}</if>
+        <if test="operUserId != null and operUserId != ''">AND OPER_USER_ID = #{operUserId}</if>
+        <if test="operUserName != null and operUserName != ''">AND OPER_USER_NAME LIKE CONCAT('%', #{operUserName}, '%')</if>
+        <if test="beginOperAt != null "> <![CDATA[ AND OPER_AT >= #{beginOperAt} ]]> </if>
+        <if test="endOperAt != null "> <![CDATA[ AND OPER_AT <= #{endOperAt} ]]></if>
+        <if test="displayFlg != null">AND DISPLAY_FLG = #{displayFlg}</if>
+        <if test="fileStatus != null and fileStatus != ''">AND FILE_STATUS = #{fileStatus}</if>
+        ORDER BY OPER_AT DESC
+    </select>
+
+    <insert id="insert" parameterType="XxgkBizOper" useGeneratedKeys="true" keyProperty="id">
+        INSERT INTO XXGK_BIZ_OPER (
+            APPLY_NO, ORDER_NO, OPER_TYPE, OPER_CATEGORY, BEFORE_STATUS, AFTER_STATUS,
+            OPER_AT, OPER_USER_ID, OPER_USER_NAME, REMARK, FILE_REQUIRED, FILE_STATUS,
+            DISPLAY_FLG, BIZ_COLUMN1, BIZ_COLUMN2, BIZ_COLUMN3, CREATE_TIME, UPDATE_TIME
+        ) VALUES (
+            #{applyNo}, #{orderNo}, #{operType}, #{operCategory}, #{beforeStatus}, #{afterStatus},
+            #{operAt}, #{operUserId}, #{operUserName}, #{remark}, #{fileRequired}, #{fileStatus},
+            #{displayFlg}, #{bizColumn1}, #{bizColumn2}, #{bizColumn3}, #{createTime}, #{updateTime}
+        )
+    </insert>
+
+    <update id="update" parameterType="XxgkBizOper">
+        UPDATE XXGK_BIZ_OPER SET
+            APPLY_NO = #{applyNo},
+            ORDER_NO = #{orderNo},
+            OPER_TYPE = #{operType},
+            OPER_CATEGORY = #{operCategory},
+            BEFORE_STATUS = #{beforeStatus},
+            AFTER_STATUS = #{afterStatus},
+            OPER_AT = #{operAt},
+            OPER_USER_ID = #{operUserId},
+            OPER_USER_NAME = #{operUserName},
+            REMARK = #{remark},
+            FILE_REQUIRED = #{fileRequired},
+            FILE_STATUS = #{fileStatus},
+            DISPLAY_FLG = #{displayFlg},
+            BIZ_COLUMN1 = #{bizColumn1},
+            BIZ_COLUMN2 = #{bizColumn2},
+            BIZ_COLUMN3 = #{bizColumn3},
+            UPDATE_TIME = #{updateTime}
+        WHERE ID = #{id}
+    </update>
+
+    <update id="deleteById">
+        UPDATE XXGK_BIZ_OPER SET
+            DELETED_FLG = 1,
+            DELETED_AT = SYSDATE,
+            UPDATE_TIME = SYSDATE,
+            UPDATE_BY = #{updateBy}
+        WHERE ID = #{id}
+    </update>
+
+    <update id="deleteByIds">
+        UPDATE XXGK_BIZ_OPER SET
+            DELETED_FLG = 1,
+            DELETED_AT = SYSDATE,
+            UPDATE_TIME = SYSDATE,
+            UPDATE_BY = #{updateBy}
+        WHERE ID IN
+        <foreach item="id" collection="ids" open="(" separator="," close=")">
+            #{id}
+        </foreach>
+    </update>
+
+    <select id="selectByApplyNo" parameterType="String" resultMap="XxgkBizOperResult">
+        <include refid="selectXxgkBizOperVo" />
+        AND APPLY_NO = #{applyNo}
+        ORDER BY OPER_AT DESC
+    </select>
+
+    <select id="selectByOrderNo" parameterType="String" resultMap="XxgkBizOperResult">
+        <include refid="selectXxgkBizOperVo" />
+        AND ORDER_NO = #{orderNo}
+        ORDER BY OPER_AT DESC
+    </select>
+
+    <!-- 包含逻辑删除记录的ID查询（测试专用） -->
+    <select id="selectByIdIncludeDeleted" parameterType="Long" resultMap="XxgkBizOperResult">
+        SELECT ID, APPLY_NO, ORDER_NO, OPER_TYPE, OPER_CATEGORY, BEFORE_STATUS, AFTER_STATUS,
+               OPER_AT, OPER_USER_ID, OPER_USER_NAME, REMARK, FILE_REQUIRED, FILE_STATUS,
+               DISPLAY_FLG, BIZ_COLUMN1, BIZ_COLUMN2, BIZ_COLUMN3, CREATE_TIME, UPDATE_TIME,
+               DELETED_FLG, DELETED_AT
+        FROM XXGK_BIZ_OPER
+        WHERE ID = #{id}
+    </select>
+
+    <!-- 人工调整文书序号：业务流水跟随刷新号（applyNo 限定范围防跨单误刷；审计追溯走 AUDIT_OPER.PROC_ORDER_ID） -->
+    <update id="updateOrderNoByApplyAndOld">
+        UPDATE XXGK_BIZ_OPER
+           SET ORDER_NO = #{newOrderNo}
+         WHERE APPLY_NO = #{applyNo}
+           AND ORDER_NO = #{oldOrderNo}
+           AND DELETED_FLG = 0
+    </update>
+</mapper>

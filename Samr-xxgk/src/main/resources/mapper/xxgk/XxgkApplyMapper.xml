@@ -1,0 +1,600 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.samr.xxgk.mapper.XxgkApplyMapper">
+    <resultMap type="com.samr.xxgk.domain.XxgkApply" id="XxgkApplyResult">
+        <id     property="id"                column="ID"                />
+        <result property="applyNo"           column="APPLY_NO"          />
+        <result property="userApplyNo"        column="USER_APPLY_NO"     />
+        <result property="applyYear"         column="APPLY_YEAR"        />
+        <result property="applySeq"          column="APPLY_SEQ"         />
+        <result property="applicantType"     column="APPLICANT_TYPE"    />
+        <result property="applicantUid"      column="APPLICANT_UID"     />
+        <result property="natureName"        column="NATURE_NAME"       />
+        <result property="natureIdcardType"  column="NATURE_IDCARD_TYPE"/>
+        <!-- 20261128 敏感字段改造：natureIdcardNo 明文列不再映射，统一读 idCardNoMask/idCardNoSm -->
+        <result property="natureIdcardFront" column="NATURE_IDCARD_FRONT"/>
+        <result property="natureIdcardBack"  column="NATURE_IDCARD_BACK" />
+        <result property="natureOrgName"     column="NATURE_ORG_NAME"   />
+        <result property="entName"           column="ENT_NAME"          />
+        <result property="entType"           column="ENT_TYPE"          />
+        <result property="entCreditCode"     column="ENT_CREDIT_CODE"   />
+        <result property="entLegalPerson"    column="ENT_LEGAL_PERSON"  />
+        <result property="entContactName"    column="ENT_CONTACT_NAME"  />
+        <result property="entLicensePhoto"   column="ENT_LICENSE_PHOTO" />
+        <!-- 20261128 敏感字段改造：contactPhone/contactEmail/contactAddress 明文列不再映射，统一读对应 Mask/Sm -->
+        <result property="contactZip"        column="CONTACT_ZIP"       />
+        <result property="contactFax"        column="CONTACT_FAX"       />
+        <result property="applySource"       column="APPLY_SOURCE"      />
+        <result property="applyContent"      column="APPLY_CONTENT"     />
+        <result property="applyUsage"        column="APPLY_USAGE"       />
+        <result property="applyPurpose"      column="APPLY_PURPOSE"     />
+        <result property="applyInfoFormat"   column="APPLY_INFO_FORMAT" />
+        <result property="applyAt"           column="APPLY_AT"          />
+        <result property="hasAttachment"      column="HAS_ATTACHMENT"    />
+        <result property="receiveFlag"       column="RECEIVE_FLAG"      />
+        <result property="receiveUser"       column="RECEIVE_USER"      />
+        <result property="receiveAt"         column="RECEIVE_AT"        />
+        <result property="acceptAt"          column="ACCEPT_AT"         />
+        <result property="deadlineAt"        column="DEADLINE_AT"       />
+        <result property="applyStatus"       column="APPLY_STATUS"      />
+        <result property="formViewRemark"    column="FORM_VIEW_REMARK"  />
+        <result property="hasSupp"           column="HAS_SUPP"          />
+        <result property="suppStatus"        column="SUPP_STATUS"       />
+        <result property="suppNoticeAt"      column="SUPP_NOTICE_AT"    />
+        <result property="suppNotifyAt"      column="SUPP_NOTIFY_AT"    />
+        <result property="suppSubmitDeadline" column="SUPP_SUBMIT_DEADLINE"/>
+        <result property="suppUploadAt"      column="SUPP_UPLOAD_AT"    />
+        <result property="suppReceiveAt"     column="SUPP_RECEIVE_AT"   />
+        <result property="hasConsult"        column="HAS_CONSULT"       />
+        <result property="hasExtend"         column="HAS_EXTEND"        />
+        <result property="consultStatus"     column="CONSULT_STATUS"    />
+        <result property="revokedStatus"     column="REVOKED_STATUS"    />
+        <result property="mailNo"            column="MAIL_NO"           />
+        <result property="closeReason"       column="CLOSE_REASON"      />
+        <result property="closeAt"           column="CLOSE_AT"          />
+        <result property="closeBy"           column="CLOSE_BY"          />
+        <result property="hasPayment"        column="HAS_PAYMENT"       />
+        <result property="hasProcOrder"      column="HAS_PROC_ORDER"    />
+        <result property="hasReview"         column="HAS_REVIEW"        />
+        <result property="hasLitigation"     column="HAS_LITIGATION"    />
+        <result property="oaTaskId"          column="OA_TASK_ID"        />
+        <result property="bizColumn1"        column="BIZ_COLUMN1"       />
+        <result property="bizColumn2"        column="BIZ_COLUMN2"       />
+        <result property="bizColumn3"        column="BIZ_COLUMN3"       />
+        <result property="bizColumn4"        column="BIZ_COLUMN4"       />
+        <result property="bizColumn5"        column="BIZ_COLUMN5"       />
+        <result property="idCardNoSm"        column="ID_CARD_NO_SM"     />
+        <result property="idCardNoMask"      column="ID_CARD_NO_MASK"   />
+        <result property="contactPhoneSm"    column="CONTACT_PHONE_SM"  />
+        <result property="contactPhoneMask"  column="CONTACT_PHONE_MASK"/>
+        <result property="mailAddressSm"     column="MAIL_ADDRESS_SM"   />
+        <result property="mailAddressMask"   column="MAIL_ADDRESS_MASK" />
+        <result property="emailSm"           column="EMAIL_SM"          />
+        <result property="emailMask"         column="EMAIL_MASK"        />
+        <result property="createTime"        column="CREATE_TIME"       />
+        <result property="createBy"          column="CREATE_BY"         />
+        <result property="updateTime"        column="UPDATE_TIME"       />
+        <result property="updateBy"          column="UPDATE_BY"         />
+        <result property="deletedFlg"        column="DELETED_FLG"       />
+        <result property="deletedAt"         column="DELETED_AT"        />
+    </resultMap>
+
+    <sql id="selectXxgkApplyVo">
+        select ID, APPLY_NO, USER_APPLY_NO, APPLY_YEAR, APPLY_SEQ, APPLICANT_TYPE, APPLICANT_UID,
+               NATURE_NAME, NATURE_IDCARD_TYPE, NATURE_IDCARD_FRONT, NATURE_IDCARD_BACK, NATURE_ORG_NAME,
+               ENT_NAME, ENT_TYPE, ENT_CREDIT_CODE, ENT_LEGAL_PERSON, ENT_CONTACT_NAME, ENT_LICENSE_PHOTO,
+               CONTACT_ZIP, CONTACT_FAX,
+               APPLY_SOURCE, APPLY_CONTENT, APPLY_USAGE, APPLY_PURPOSE, APPLY_INFO_FORMAT, APPLY_AT, HAS_ATTACHMENT,
+               RECEIVE_FLAG, RECEIVE_USER, RECEIVE_AT,
+               ACCEPT_AT, DEADLINE_AT, APPLY_STATUS, FORM_VIEW_REMARK,
+               HAS_SUPP, SUPP_STATUS, SUPP_NOTICE_AT, SUPP_NOTIFY_AT, SUPP_SUBMIT_DEADLINE, SUPP_UPLOAD_AT, SUPP_RECEIVE_AT,
+               HAS_CONSULT, HAS_EXTEND, CONSULT_STATUS, REVOKED_STATUS,
+               MAIL_NO, CLOSE_REASON, CLOSE_AT, CLOSE_BY,
+               HAS_PAYMENT, HAS_PROC_ORDER, HAS_REVIEW, HAS_LITIGATION,
+               OA_TASK_ID, BIZ_COLUMN1, BIZ_COLUMN2, BIZ_COLUMN3, BIZ_COLUMN4, BIZ_COLUMN5,
+               ID_CARD_NO_SM, ID_CARD_NO_MASK,
+               CONTACT_PHONE_SM, CONTACT_PHONE_MASK,
+               MAIL_ADDRESS_SM, MAIL_ADDRESS_MASK,
+               EMAIL_SM, EMAIL_MASK,
+               CREATE_TIME, CREATE_BY, UPDATE_TIME, UPDATE_BY, DELETED_FLG, DELETED_AT
+        from XXGK_APPLY
+    </sql>
+
+    <select id="selectXxgkApplyList" parameterType="com.samr.xxgk.domain.XxgkApply" resultMap="XxgkApplyResult">
+        <include refid="selectXxgkApplyVo"/>
+        <where>
+            DELETED_FLG = 0
+            <if test="applyNo != null  and applyNo != ''"> and APPLY_NO = #{applyNo}</if>
+            <if test="applyYear != null"> and APPLY_YEAR = #{applyYear}</if>
+            <if test="applySeq != null"> and APPLY_SEQ = #{applySeq}</if>
+            <if test="applicantType != null"> and APPLICANT_TYPE = #{applicantType}</if>
+            <if test="applicantUid != null  and applicantUid != ''"> and APPLICANT_UID = #{applicantUid}</if>
+            <if test="natureName != null  and natureName != ''"> and NATURE_NAME like concat('%', #{natureName}, '%')</if>
+            <!-- 20261128 敏感字段改造：删除身份证号/手机号明文查询条件，列表不再按敏感字段精确筛选 -->
+            <if test="entName != null  and entName != ''"> and ENT_NAME like concat('%', #{entName}, '%')</if>
+            <if test="entCreditCode != null  and entCreditCode != ''"> and ENT_CREDIT_CODE = #{entCreditCode}</if>
+            <if test="applySource != null  and applySource != ''"> and APPLY_SOURCE = #{applySource}</if>
+            <if test="hasSupp != null"> and HAS_SUPP = #{hasSupp}</if>
+            <if test="suppStatus != null  and suppStatus != ''"> and SUPP_STATUS = #{suppStatus}</if>
+            <if test="hasConsult != null"> and HAS_CONSULT = #{hasConsult}</if>
+            <if test="hasExtend != null"> and HAS_EXTEND = #{hasExtend}</if>
+            <if test="hasPayment != null"> and HAS_PAYMENT = #{hasPayment}</if>
+            <if test="hasProcOrder != null"> and HAS_PROC_ORDER = #{hasProcOrder}</if>
+        </where>
+        ORDER BY APPLY_AT DESC
+    </select>
+
+    <select id="selectXxgkApplyById" parameterType="Long" resultMap="XxgkApplyResult">
+        <include refid="selectXxgkApplyVo"/>
+        where ID = #{id} and DELETED_FLG = 0
+    </select>
+
+    <select id="selectXxgkApplyByApplyNo" parameterType="String" resultMap="XxgkApplyResult">
+        <include refid="selectXxgkApplyVo"/>
+        where APPLY_NO = #{applyNo} and DELETED_FLG = 0
+    </select>
+
+    <!-- 根据ID查询（含已删除记录，仅用于测试验证逻辑删除） -->
+    <select id="selectXxgkApplyByIdIncludeDeleted" parameterType="Long" resultMap="XxgkApplyResult">
+        <include refid="selectXxgkApplyVo"/>
+        where ID = #{id}
+    </select>
+
+    <insert id="insertXxgkApply" parameterType="com.samr.xxgk.domain.XxgkApply" useGeneratedKeys="true" keyProperty="id">
+        insert into XXGK_APPLY
+        <trim prefix="(" suffix=")" suffixOverrides=",">
+            <if test="applyNo != null and applyNo != ''">APPLY_NO,</if>
+            <if test="userApplyNo != null and userApplyNo != ''">USER_APPLY_NO,</if>
+            <if test="applyYear != null">APPLY_YEAR,</if>
+            <if test="applySeq != null">APPLY_SEQ,</if>
+            <if test="applicantType != null">APPLICANT_TYPE,</if>
+            <if test="applicantUid != null and applicantUid != ''">APPLICANT_UID,</if>
+            <if test="natureName != null">NATURE_NAME,</if>
+            <if test="natureIdcardType != null">NATURE_IDCARD_TYPE,</if>
+            <if test="natureIdcardFront != null">NATURE_IDCARD_FRONT,</if>
+            <if test="natureIdcardBack != null">NATURE_IDCARD_BACK,</if>
+            <if test="natureOrgName != null">NATURE_ORG_NAME,</if>
+            <if test="entName != null">ENT_NAME,</if>
+            <if test="entType != null">ENT_TYPE,</if>
+            <if test="entCreditCode != null">ENT_CREDIT_CODE,</if>
+            <if test="entLegalPerson != null">ENT_LEGAL_PERSON,</if>
+            <if test="entContactName != null">ENT_CONTACT_NAME,</if>
+            <if test="entLicensePhoto != null">ENT_LICENSE_PHOTO,</if>
+            <if test="contactZip != null">CONTACT_ZIP,</if>
+            <if test="contactFax != null">CONTACT_FAX,</if>
+            <if test="applySource != null and applySource != ''">APPLY_SOURCE,</if>
+            <if test="applyContent != null and applyContent != ''">APPLY_CONTENT,</if>
+            <if test="applyUsage != null">APPLY_USAGE,</if>
+            <if test="applyPurpose != null">APPLY_PURPOSE,</if>
+            <if test="applyInfoFormat != null">APPLY_INFO_FORMAT,</if>
+            <if test="applyAt != null">APPLY_AT,</if>
+            <if test="hasAttachment != null">HAS_ATTACHMENT,</if>
+            <if test="receiveFlag != null">RECEIVE_FLAG,</if>
+            <if test="receiveUser != null">RECEIVE_USER,</if>
+            <if test="receiveAt != null">RECEIVE_AT,</if>
+            <if test="acceptAt != null">ACCEPT_AT,</if>
+            <if test="deadlineAt != null">DEADLINE_AT,</if>
+            <if test="applyStatus != null">APPLY_STATUS,</if>
+            <if test="formViewRemark != null">FORM_VIEW_REMARK,</if>
+            <if test="hasSupp != null">HAS_SUPP,</if>
+            <if test="suppStatus != null">SUPP_STATUS,</if>
+            <if test="suppNoticeAt != null">SUPP_NOTICE_AT,</if>
+            <if test="suppNotifyAt != null">SUPP_NOTIFY_AT,</if>
+            <if test="suppSubmitDeadline != null">SUPP_SUBMIT_DEADLINE,</if>
+            <if test="suppUploadAt != null">SUPP_UPLOAD_AT,</if>
+            <if test="suppReceiveAt != null">SUPP_RECEIVE_AT,</if>
+            <if test="hasConsult != null">HAS_CONSULT,</if>
+            <if test="hasExtend != null">HAS_EXTEND,</if>
+            <if test="consultStatus != null">CONSULT_STATUS,</if>
+            <if test="revokedStatus != null">REVOKED_STATUS,</if>
+            <if test="mailNo != null">MAIL_NO,</if>
+            <if test="closeReason != null">CLOSE_REASON,</if>
+            <if test="closeAt != null">CLOSE_AT,</if>
+            <if test="closeBy != null">CLOSE_BY,</if>
+            <if test="hasPayment != null">HAS_PAYMENT,</if>
+            <if test="hasProcOrder != null">HAS_PROC_ORDER,</if>
+            <if test="hasReview != null">HAS_REVIEW,</if>
+            <if test="hasLitigation != null">HAS_LITIGATION,</if>
+            <if test="oaTaskId != null">OA_TASK_ID,</if>
+            <if test="bizColumn1 != null">BIZ_COLUMN1,</if>
+            <if test="bizColumn2 != null">BIZ_COLUMN2,</if>
+            <if test="bizColumn3 != null">BIZ_COLUMN3,</if>
+            <if test="bizColumn4 != null">BIZ_COLUMN4,</if>
+            <if test="bizColumn5 != null">BIZ_COLUMN5,</if>
+            <if test="idCardNoSm != null">ID_CARD_NO_SM,</if>
+            <if test="idCardNoMask != null">ID_CARD_NO_MASK,</if>
+            <if test="contactPhoneSm != null">CONTACT_PHONE_SM,</if>
+            <if test="contactPhoneMask != null">CONTACT_PHONE_MASK,</if>
+            <if test="mailAddressSm != null">MAIL_ADDRESS_SM,</if>
+            <if test="mailAddressMask != null">MAIL_ADDRESS_MASK,</if>
+            <if test="emailSm != null">EMAIL_SM,</if>
+            <if test="emailMask != null">EMAIL_MASK,</if>
+            <if test="createBy != null and createBy != ''">CREATE_BY,</if>
+            CREATE_TIME
+        </trim>
+        <trim prefix="values (" suffix=")" suffixOverrides=",">
+            <if test="applyNo != null and applyNo != ''">#{applyNo},</if>
+            <if test="userApplyNo != null and userApplyNo != ''">#{userApplyNo},</if>
+            <if test="applyYear != null">#{applyYear},</if>
+            <if test="applySeq != null">#{applySeq},</if>
+            <if test="applicantType != null">#{applicantType},</if>
+            <if test="applicantUid != null and applicantUid != ''">#{applicantUid},</if>
+            <if test="natureName != null">#{natureName},</if>
+            <if test="natureIdcardType != null">#{natureIdcardType},</if>
+            <if test="natureIdcardFront != null">#{natureIdcardFront},</if>
+            <if test="natureIdcardBack != null">#{natureIdcardBack},</if>
+            <if test="natureOrgName != null">#{natureOrgName},</if>
+            <if test="entName != null">#{entName},</if>
+            <if test="entType != null">#{entType},</if>
+            <if test="entCreditCode != null">#{entCreditCode},</if>
+            <if test="entLegalPerson != null">#{entLegalPerson},</if>
+            <if test="entContactName != null">#{entContactName},</if>
+            <if test="entLicensePhoto != null">#{entLicensePhoto},</if>
+            <if test="contactZip != null">#{contactZip},</if>
+            <if test="contactFax != null">#{contactFax},</if>
+            <if test="applySource != null and applySource != ''">#{applySource},</if>
+            <if test="applyContent != null and applyContent != ''">#{applyContent},</if>
+            <if test="applyUsage != null">#{applyUsage},</if>
+            <if test="applyPurpose != null">#{applyPurpose},</if>
+            <if test="applyInfoFormat != null">#{applyInfoFormat},</if>
+            <if test="applyAt != null">#{applyAt},</if>
+            <if test="hasAttachment != null">#{hasAttachment},</if>
+            <if test="receiveFlag != null">#{receiveFlag},</if>
+            <if test="receiveUser != null">#{receiveUser},</if>
+            <if test="receiveAt != null">#{receiveAt},</if>
+            <if test="acceptAt != null">#{acceptAt},</if>
+            <if test="deadlineAt != null">#{deadlineAt},</if>
+            <if test="applyStatus != null">#{applyStatus},</if>
+            <if test="formViewRemark != null">#{formViewRemark},</if>
+            <if test="hasSupp != null">#{hasSupp},</if>
+            <if test="suppStatus != null">#{suppStatus},</if>
+            <if test="suppNoticeAt != null">#{suppNoticeAt},</if>
+            <if test="suppNotifyAt != null">#{suppNotifyAt},</if>
+            <if test="suppSubmitDeadline != null">#{suppSubmitDeadline},</if>
+            <if test="suppUploadAt != null">#{suppUploadAt},</if>
+            <if test="suppReceiveAt != null">#{suppReceiveAt},</if>
+            <if test="hasConsult != null">#{hasConsult},</if>
+            <if test="hasExtend != null">#{hasExtend},</if>
+            <if test="consultStatus != null">#{consultStatus},</if>
+            <if test="revokedStatus != null">#{revokedStatus},</if>
+            <if test="mailNo != null">#{mailNo},</if>
+            <if test="closeReason != null">#{closeReason},</if>
+            <if test="closeAt != null">#{closeAt},</if>
+            <if test="closeBy != null">#{closeBy},</if>
+            <if test="hasPayment != null">#{hasPayment},</if>
+            <if test="hasProcOrder != null">#{hasProcOrder},</if>
+            <if test="hasReview != null">#{hasReview},</if>
+            <if test="hasLitigation != null">#{hasLitigation},</if>
+            <if test="oaTaskId != null">#{oaTaskId},</if>
+            <if test="bizColumn1 != null">#{bizColumn1},</if>
+            <if test="bizColumn2 != null">#{bizColumn2},</if>
+            <if test="bizColumn3 != null">#{bizColumn3},</if>
+            <if test="bizColumn4 != null">#{bizColumn4},</if>
+            <if test="bizColumn5 != null">#{bizColumn5},</if>
+            <if test="idCardNoSm != null">#{idCardNoSm},</if>
+            <if test="idCardNoMask != null">#{idCardNoMask},</if>
+            <if test="contactPhoneSm != null">#{contactPhoneSm},</if>
+            <if test="contactPhoneMask != null">#{contactPhoneMask},</if>
+            <if test="mailAddressSm != null">#{mailAddressSm},</if>
+            <if test="mailAddressMask != null">#{mailAddressMask},</if>
+            <if test="emailSm != null">#{emailSm},</if>
+            <if test="emailMask != null">#{emailMask},</if>
+            <if test="createBy != null and createBy != ''">#{createBy},</if>
+            SYSDATE
+        </trim>
+    </insert>
+
+    <update id="updateXxgkApply" parameterType="com.samr.xxgk.domain.XxgkApply">
+        update XXGK_APPLY
+        <trim prefix="SET" suffixOverrides=",">
+            <if test="applyNo != null and applyNo != ''">APPLY_NO = #{applyNo},</if>
+            <if test="applyYear != null">APPLY_YEAR = #{applyYear},</if>
+            <if test="applySeq != null">APPLY_SEQ = #{applySeq},</if>
+            <if test="applicantType != null">APPLICANT_TYPE = #{applicantType},</if>
+            <if test="applicantUid != null and applicantUid != ''">APPLICANT_UID = #{applicantUid},</if>
+            <if test="natureName != null">NATURE_NAME = #{natureName},</if>
+            <if test="natureIdcardType != null">NATURE_IDCARD_TYPE = #{natureIdcardType},</if>
+            <if test="natureIdcardFront != null">NATURE_IDCARD_FRONT = #{natureIdcardFront},</if>
+            <if test="natureIdcardBack != null">NATURE_IDCARD_BACK = #{natureIdcardBack},</if>
+            <if test="natureOrgName != null">NATURE_ORG_NAME = #{natureOrgName},</if>
+            <if test="entName != null">ENT_NAME = #{entName},</if>
+            <if test="entType != null">ENT_TYPE = #{entType},</if>
+            <if test="entCreditCode != null">ENT_CREDIT_CODE = #{entCreditCode},</if>
+            <if test="entLegalPerson != null">ENT_LEGAL_PERSON = #{entLegalPerson},</if>
+            <if test="entContactName != null">ENT_CONTACT_NAME = #{entContactName},</if>
+            <if test="entLicensePhoto != null">ENT_LICENSE_PHOTO = #{entLicensePhoto},</if>
+            <if test="contactZip != null">CONTACT_ZIP = #{contactZip},</if>
+            <if test="contactFax != null">CONTACT_FAX = #{contactFax},</if>
+            <if test="applySource != null and applySource != ''">APPLY_SOURCE = #{applySource},</if>
+            <if test="applyContent != null and applyContent != ''">APPLY_CONTENT = #{applyContent},</if>
+            <if test="applyUsage != null">APPLY_USAGE = #{applyUsage},</if>
+            <if test="applyPurpose != null">APPLY_PURPOSE = #{applyPurpose},</if>
+            <if test="applyInfoFormat != null">APPLY_INFO_FORMAT = #{applyInfoFormat},</if>
+            <if test="applyAt != null">APPLY_AT = #{applyAt},</if>
+            <if test="hasAttachment != null">HAS_ATTACHMENT = #{hasAttachment},</if>
+            <if test="receiveFlag != null">RECEIVE_FLAG = #{receiveFlag},</if>
+            <if test="receiveUser != null">RECEIVE_USER = #{receiveUser},</if>
+            <if test="receiveAt != null">RECEIVE_AT = #{receiveAt},</if>
+            <if test="acceptAt != null">ACCEPT_AT = #{acceptAt},</if>
+            <if test="deadlineAt != null">DEADLINE_AT = #{deadlineAt},</if>
+            <if test="applyStatus != null">APPLY_STATUS = #{applyStatus},</if>
+            <if test="formViewRemark != null">FORM_VIEW_REMARK = #{formViewRemark},</if>
+            <if test="hasSupp != null">HAS_SUPP = #{hasSupp},</if>
+            <if test="suppStatus != null">SUPP_STATUS = #{suppStatus},</if>
+            <if test="suppNoticeAt != null">SUPP_NOTICE_AT = #{suppNoticeAt},</if>
+            <if test="suppNotifyAt != null">SUPP_NOTIFY_AT = #{suppNotifyAt},</if>
+            <if test="suppSubmitDeadline != null">SUPP_SUBMIT_DEADLINE = #{suppSubmitDeadline},</if>
+            <if test="suppUploadAt != null">SUPP_UPLOAD_AT = #{suppUploadAt},</if>
+            <if test="suppReceiveAt != null">SUPP_RECEIVE_AT = #{suppReceiveAt},</if>
+            <if test="hasConsult != null">HAS_CONSULT = #{hasConsult},</if>
+            <if test="hasExtend != null">HAS_EXTEND = #{hasExtend},</if>
+            <if test="consultStatus != null">CONSULT_STATUS = #{consultStatus},</if>
+            <if test="revokedStatus != null">REVOKED_STATUS = #{revokedStatus},</if>
+            <if test="mailNo != null">MAIL_NO = #{mailNo},</if>
+            <if test="closeReason != null">CLOSE_REASON = #{closeReason},</if>
+            <if test="closeAt != null">CLOSE_AT = #{closeAt},</if>
+            <if test="closeBy != null">CLOSE_BY = #{closeBy},</if>
+            <if test="hasPayment != null">HAS_PAYMENT = #{hasPayment},</if>
+            <if test="hasProcOrder != null">HAS_PROC_ORDER = #{hasProcOrder},</if>
+            <if test="hasReview != null">HAS_REVIEW = #{hasReview},</if>
+            <if test="hasLitigation != null">HAS_LITIGATION = #{hasLitigation},</if>
+            <if test="oaTaskId != null">OA_TASK_ID = #{oaTaskId},</if>
+            <if test="bizColumn1 != null">BIZ_COLUMN1 = #{bizColumn1},</if>
+            <if test="bizColumn2 != null">BIZ_COLUMN2 = #{bizColumn2},</if>
+            <if test="bizColumn3 != null">BIZ_COLUMN3 = #{bizColumn3},</if>
+            <if test="bizColumn4 != null">BIZ_COLUMN4 = #{bizColumn4},</if>
+            <if test="bizColumn5 != null">BIZ_COLUMN5 = #{bizColumn5},</if>
+            <if test="idCardNoSm != null">ID_CARD_NO_SM = #{idCardNoSm},</if>
+            <if test="idCardNoMask != null">ID_CARD_NO_MASK = #{idCardNoMask},</if>
+            <if test="contactPhoneSm != null">CONTACT_PHONE_SM = #{contactPhoneSm},</if>
+            <if test="contactPhoneMask != null">CONTACT_PHONE_MASK = #{contactPhoneMask},</if>
+            <if test="mailAddressSm != null">MAIL_ADDRESS_SM = #{mailAddressSm},</if>
+            <if test="mailAddressMask != null">MAIL_ADDRESS_MASK = #{mailAddressMask},</if>
+            <if test="emailSm != null">EMAIL_SM = #{emailSm},</if>
+            <if test="emailMask != null">EMAIL_MASK = #{emailMask},</if>
+            <if test="updateBy != null and updateBy != ''">UPDATE_BY = #{updateBy},</if>
+            UPDATE_TIME = SYSDATE
+        </trim>
+        where ID = #{id}
+    </update>
+
+    <update  id="deleteXxgkApplyById" >
+        update XXGK_APPLY set DELETED_FLG = 1, DELETED_AT = SYSDATE, UPDATE_TIME = SYSDATE, UPDATE_BY = #{updateBy}
+        where ID = #{id}
+    </update>
+
+    <update id="deleteXxgkApplyByIds">
+        update XXGK_APPLY set DELETED_FLG = 1, DELETED_AT = SYSDATE, UPDATE_TIME = SYSDATE, UPDATE_BY = #{updateBy}
+        where ID in
+        <foreach item="id" collection="ids" open="(" separator="," close=")">
+            #{id}
+        </foreach>
+    </update>
+
+    <!--
+      状态机聚合专用更新：仅 UPDATE 8个聚合字段 + update_time/update_by
+      状态列全部来自 apply_status/supp_status/consult_status/revoke_status 字典（String）
+      WHERE条件使用 APPLY_NO（业务唯一键），不走自增ID
+    -->
+    <update id="updateAggregateFields" parameterType="com.samr.xxgk.domain.XxgkApply">
+        update XXGK_APPLY
+        <set>
+            <!-- 受理截止时间（延期后按办理单 deadlineAt 最大值聚合重写） -->
+            <if test="deadlineAt != null">DEADLINE_AT = #{deadlineAt},</if>
+            <if test="applyStatus != null">APPLY_STATUS = #{applyStatus},</if>
+            <if test="suppStatus != null">SUPP_STATUS = #{suppStatus},</if>
+            <if test="suppStatus == null">SUPP_STATUS = null,</if>
+            <if test="consultStatus != null">CONSULT_STATUS = #{consultStatus},</if>
+            <if test="consultStatus == null">CONSULT_STATUS = null,</if>
+            <if test="revokedStatus != null">REVOKED_STATUS = #{revokedStatus},</if>
+            <if test="revokedStatus == null">REVOKED_STATUS = null,</if>
+            <if test="hasSupp != null">HAS_SUPP = #{hasSupp},</if>
+            <if test="hasConsult != null">HAS_CONSULT = #{hasConsult},</if>
+            <if test="hasExtend != null">HAS_EXTEND = #{hasExtend},</if>
+            <if test="hasProcOrder != null">HAS_PROC_ORDER = #{hasProcOrder},</if>
+            <if test="suppNoticeAt != null">SUPP_NOTICE_AT = #{suppNoticeAt},</if>
+            <if test="suppNoticeAt == null">SUPP_NOTICE_AT = null,</if>
+            <if test="suppNotifyAt != null">SUPP_NOTIFY_AT = #{suppNotifyAt},</if>
+            <if test="suppNotifyAt == null">SUPP_NOTIFY_AT = null,</if>
+            <if test="suppSubmitDeadline != null">SUPP_SUBMIT_DEADLINE = #{suppSubmitDeadline},</if>
+            <if test="suppSubmitDeadline == null">SUPP_SUBMIT_DEADLINE = null,</if>
+            <if test="suppReceiveAt != null">SUPP_RECEIVE_AT = #{suppReceiveAt},</if>
+            <if test="suppReceiveAt == null">SUPP_RECEIVE_AT = null,</if>
+            <if test="suppUploadAt != null">SUPP_UPLOAD_AT = #{suppUploadAt},</if>
+            <if test="suppUploadAt == null">SUPP_UPLOAD_AT = null,</if>
+            UPDATE_TIME = SYSDATE,
+            <if test="updateBy != null">UPDATE_BY = #{updateBy},</if>
+        </set>
+        where APPLY_NO = #{applyNo}
+    </update>
+
+    <!-- 轻量级状态更新：仅 APPLY_STATUS（Rule 直接改主状态用，不走聚合） -->
+    <update id="updateStatusByApplyNo">
+        update XXGK_APPLY
+           set APPLY_STATUS = #{applyStatus}, UPDATE_TIME = SYSDATE, UPDATE_BY = #{updateBy}
+         where APPLY_NO = #{applyNo}
+    </update>
+
+    <!-- 轻量级撤销标记更新：仅 REVOKED_STATUS（受理前撤回后回填"已撤销"标记） -->
+    <update id="updateRevokedStatusByApplyNo">
+        update XXGK_APPLY
+           set REVOKED_STATUS = #{revokedStatus}, UPDATE_TIME = SYSDATE, UPDATE_BY = #{updateBy}
+         where APPLY_NO = #{applyNo}
+    </update>
+
+    <!-- 轻量级受理信息更新：仅 ACCEPT_AT + DEADLINE_AT（形式审查通过时写入受理日/办结时限） -->
+    <update id="updateAcceptInfoByApplyNo">
+        update XXGK_APPLY
+           set ACCEPT_AT = #{acceptAt}, DEADLINE_AT = #{deadlineAt}, UPDATE_TIME = SYSDATE, UPDATE_BY = #{updateBy}
+         where APPLY_NO = #{applyNo}
+    </update>
+
+    <!-- ========= 内网工作台列表：查 V_XXGK_WORKBENCH ========= -->
+    <resultMap type="com.samr.xxgk.domain.vo.XxgkApplyWorkbenchVO" id="WorkbenchResult" extends="XxgkApplyResult">
+        <result property="applicantName"     column="APPLICANT_NAME"   />
+        <result property="innerStatus"       column="INNER_STATUS"     />
+        <result property="procOrderCount"    column="PROC_ORDER_COUNT" />
+        <result property="procPriorityAgg"   column="PROC_PRIORITY_AGG"/>
+        <result property="remainDays"        column="REMAIN_DAYS"      />
+        <result property="firstStartOaAt"          column="FIRST_START_OA_AT"/>
+        <result property="latestFinishedAt"          column="LATEST_FINISHED_AT"/>
+        <result property="earliestDeadline"        column="EARLIEST_DEADLINE"/>
+        <result property="latestAnswerAt"          column="LATEST_ANSWER_AT"/>
+        <result property="latestRevokeAt"         column="LATEST_REVOKE_AT"/>
+    </resultMap>
+
+    <!-- 详情查：真实表 LEFT JOIN 视图，拿完整字段 + 派生列（canXxx/innerStatus/remainDays） -->
+    <!-- LEFT JOIN 保证 DRAFT/INPUT 状态也能查到真实表字段（视图排除了 DRAFT） -->
+    <!-- 用子查询先把真实表过滤成 1 行，强制小表驱动，防止达梦优化器先算全表视图 -->
+    <select id="selectWorkbenchById" parameterType="java.lang.Long" resultMap="WorkbenchResult">
+        SELECT a.*,
+               v.INNER_STATUS,
+               v.APPLICANT_NAME,
+               v.PROC_ORDER_COUNT,
+               v.PROC_PRIORITY_AGG,
+               v.REMAIN_DAYS,
+               v.FIRST_START_OA_AT,
+               v.LATEST_FINISHED_AT,
+               v.EARLIEST_DEADLINE,
+               v.LATEST_ANSWER_AT,
+               v.LATEST_REVOKE_AT
+          FROM (SELECT * FROM XXGK_APPLY WHERE ID = #{id} AND DELETED_FLG = 0) a
+          LEFT JOIN V_XXGK_WORKBENCH v ON a.ID = v.ID
+    </select>
+
+    <select id="selectWorkbenchList" parameterType="com.samr.xxgk.domain.vo.XxgkApplyWorkbenchVO" resultMap="WorkbenchResult">
+        select *
+          from V_XXGK_WORKBENCH v
+         <where>
+             1=1
+             <if test="innerStatus != null and innerStatus != ''">
+                 AND v.INNER_STATUS = #{innerStatus}
+             </if>
+             <if test="applyStatus != null and applyStatus != ''">
+                 AND v.APPLY_STATUS = #{applyStatus}
+             </if>
+             <if test="consultStatus != null and consultStatus != ''">
+                 AND v.CONSULT_STATUS = #{consultStatus}
+             </if>
+             <if test="suppStatus != null and suppStatus != ''">
+                 AND v.SUPP_STATUS = #{suppStatus}
+             </if>
+             <if test="keyword != null and keyword != ''">
+                 <!-- 工作台办理视角：keyword 同时匹配业务申请编号 + 个人申请编号（用户可能报其中任何一个） -->
+                 AND (v.APPLY_NO LIKE '%' || #{keyword} || '%'
+                      OR v.USER_APPLY_NO LIKE '%' || #{keyword} || '%'
+                      OR v.APPLICANT_NAME LIKE '%' || #{keyword} || '%'
+                      OR v.APPLY_CONTENT LIKE '%' || #{keyword} || '%')
+             </if>
+             <if test="applyNo != null and applyNo != ''">
+                 AND v.APPLY_NO like concat('%', #{applyNo}, '%')
+             </if>
+             <if test="applicantName != null and applicantName != ''">
+                 AND v.APPLICANT_NAME like concat('%', #{applicantName}, '%')
+             </if>
+             <if test="procPriorityAgg != null and procPriorityAgg != ''">
+                 AND v.PROC_PRIORITY_AGG = #{procPriorityAgg}
+             </if>
+             <if test="applyYear != null">
+                 AND v.APPLY_YEAR = #{applyYear}
+             </if>
+             <if test="remainDays != null">
+                 AND v.REMAIN_DAYS <![CDATA[ <= ]]> #{remainDays}
+             </if>
+             <if test="params != null and params.beginTime != null and params.beginTime != ''">
+                 AND v.APPLY_AT >= #{params.beginTime}
+             </if>
+             <if test="params != null and params.endTime != null and params.endTime != ''">
+                AND v.APPLY_AT <![CDATA[ < ]]> DATEADD(DAY, 1, TO_DATE(SUBSTR(#{params.endTime}, 1, 10), 'YYYY-MM-DD'))
+            </if>
+        </where>
+        order by v.APPLY_AT desc
+    </select>
+
+    <!-- ========= 外网用户我的申请列表：查 V_XXGK_APPLY_USER ========= -->
+    <!-- can* 按钮位已迁至 XxgkApplyUserVO getter 计算，resultMap 不再映射视图列 -->
+    <resultMap type="com.samr.xxgk.domain.vo.XxgkApplyUserVO" id="UserApplyResult" extends="XxgkApplyResult">
+        <result property="applicantName"  column="APPLICANT_NAME"/>
+        <result property="outerStatus"    column="OUTER_STATUS"  />
+    </resultMap>
+
+    <select id="selectUserApplyList" parameterType="com.samr.xxgk.domain.vo.XxgkApplyUserVO" resultMap="UserApplyResult">
+        select *
+          from V_XXGK_APPLY_USER v
+         <where>
+             1=1
+             <if test="createBy != null and createBy != ''">
+                 AND v.CREATE_BY = #{createBy}
+             </if>
+             <if test="keyword != null and keyword != ''">
+                 <!-- 外网用户 keyword 同时模糊匹配业务申请编号 + 个人申请编号 -->
+                 AND (v.APPLY_NO LIKE '%' || #{keyword} || '%'
+                      OR v.USER_APPLY_NO LIKE '%' || #{keyword} || '%'
+                      OR v.APPLICANT_NAME LIKE '%' || #{keyword} || '%'
+                      OR v.APPLY_CONTENT LIKE '%' || #{keyword} || '%')
+             </if>
+             <if test="outerStatus != null and outerStatus != ''">
+                <!-- 聚合态筛选：前端只传 4 个值，后端展开 -->
+                <choose>
+                    <when test="outerStatus == 'PROCESSING'">
+                        <!-- 办理中：已受理 + 办理中 + 需修改 + 需补正 + 待撤销 -->
+                        AND (v.OUTER_STATUS IN ('PROCESSING','ACCEPTED','NEED_MODIFY','WAIT_SUPP','NEGO_REVOKE'))
+                    </when>
+                    <when test="outerStatus == 'FINISHED'">
+                        <!-- 已办结：已答复 + 已撤销 -->
+                        AND (v.OUTER_STATUS IN ('ANSWERED','REVOKED'))
+                    </when>
+                    <otherwise>
+                        AND v.OUTER_STATUS = #{outerStatus}
+                    </otherwise>
+                </choose>
+            </if>
+             <if test="applyNo != null and applyNo != ''">
+                 <!-- 外网用户只看到个人申请编号（USER_APPLY_NO），精确筛选按此字段模糊匹配 -->
+                 AND v.USER_APPLY_NO like concat('%', #{applyNo}, '%')
+             </if>
+             <if test="applyStatus != null and applyStatus != ''">
+                 AND v.APPLY_STATUS = #{applyStatus}
+             </if>
+             <if test="params != null and params.beginTime != null and params.beginTime != ''">
+                 AND v.APPLY_AT >= #{params.beginTime}
+             </if>
+             <if test="params != null and params.endTime != null and params.endTime != ''">
+                 AND v.APPLY_AT <![CDATA[ < ]]> DATEADD(DAY, 1, TO_DATE(SUBSTR(#{params.endTime}, 1, 10), 'YYYY-MM-DD'))
+             </if>
+         </where>
+         order by v.APPLY_AT desc
+    </select>
+
+    <!-- ========= 外网用户申请详情：查 V_XXGK_APPLY_USER（FORM_VIEW_REMARK 随 v.* 返回，无需额外子查询）========= -->
+    <select id="selectUserApplyById" resultMap="UserApplyResult">
+        select v.*
+          from V_XXGK_APPLY_USER v
+         where v.ID = #{id}
+           and v.CREATE_BY = #{createBy}
+    </select>
+
+    <!-- ========= 工作台统计：全量未办结申请，按多维度分组计数 ====== -->
+    <select id="selectWorkbenchStatCounts" parameterType="com.samr.xxgk.domain.vo.XxgkApplyWorkbenchVO" resultType="java.util.Map">
+            <!-- inner_status 分组 -->
+            SELECT V.INNER_STATUS AS STAT_KEY, COUNT(1) AS CNT
+              FROM V_XXGK_WORKBENCH V
+             WHERE V.APPLY_STATUS NOT IN ('ANSWERED', 'REVOKED', 'FINISHED','PROCESSING')
+            GROUP BY V.INNER_STATUS
+            union all
+        <!-- APPLY_status 分组 -->
+        SELECT V.APPLY_STATUS AS STAT_KEY, COUNT(1) AS CNT
+        FROM V_XXGK_WORKBENCH V
+        WHERE V.APPLY_STATUS IN ('PROCESSING')
+        GROUP BY V.APPLY_STATUS
+    </select>
+
+    <!-- 草稿数量上限校验：单表 COUNT，不走视图，性能优先 -->
+    <select id="countDraftsByCreateBy" resultType="int">
+        SELECT COUNT(1)
+          FROM XXGK_APPLY
+         WHERE CREATE_BY = #{createBy}
+           AND APPLY_STATUS = 'DRAFT'
+           AND DELETED_FLG = 0
+    </select>
+</mapper>

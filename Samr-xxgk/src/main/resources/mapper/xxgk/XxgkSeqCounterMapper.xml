@@ -1,0 +1,46 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+"http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.samr.xxgk.mapper.XxgkSeqCounterMapper">
+
+    <resultMap type="XxgkSeqCounter" id="XxgkSeqCounterResult">
+        <result property="seqType"    column="SEQ_TYPE"    />
+        <result property="seqYear"    column="SEQ_YEAR"    />
+        <result property="currentSeq" column="CURRENT_SEQ" />
+        <result property="updateTime" column="UPDATE_TIME" />
+    </resultMap>
+
+    <!-- 确保计数器行存在（达梦 MERGE INTO 原子操作，消除并发初始化竞争） -->
+    <!-- FOR UPDATE 只能锁住已存在的行；先 MERGE 保证行存在，后续 FOR UPDATE 一定能拿到锁 -->
+    <insert id="ensureCounterExists">
+        MERGE INTO XXGK_SEQ_COUNTER t
+        USING (SELECT #{seqType} as SEQ_TYPE, #{seqYear} as SEQ_YEAR FROM DUAL) s
+        ON (t.SEQ_TYPE = s.SEQ_TYPE AND t.SEQ_YEAR = s.SEQ_YEAR)
+        WHEN NOT MATCHED THEN
+            INSERT (SEQ_TYPE, SEQ_YEAR, CURRENT_SEQ, UPDATE_TIME)
+            VALUES (#{seqType}, #{seqYear}, 0, SYSDATE)
+        WHEN MATCHED THEN
+            UPDATE SET UPDATE_TIME = SYSDATE
+    </insert>
+
+    <!-- 行锁查询，保证并发安全 -->
+    <select id="selectForUpdate" resultMap="XxgkSeqCounterResult">
+        SELECT SEQ_TYPE, SEQ_YEAR, CURRENT_SEQ, UPDATE_TIME
+        FROM XXGK_SEQ_COUNTER
+        WHERE SEQ_TYPE = #{seqType} AND SEQ_YEAR = #{seqYear}
+        FOR UPDATE
+    </select>
+
+    <insert id="insertCounter">
+        INSERT INTO XXGK_SEQ_COUNTER (SEQ_TYPE, SEQ_YEAR, CURRENT_SEQ, UPDATE_TIME)
+        VALUES (#{seqType}, #{seqYear}, #{currentSeq}, SYSDATE)
+    </insert>
+
+    <update id="updateSeq">
+        UPDATE XXGK_SEQ_COUNTER
+        SET CURRENT_SEQ = #{currentSeq}, UPDATE_TIME = SYSDATE
+        WHERE SEQ_TYPE = #{seqType} AND SEQ_YEAR = #{seqYear}
+    </update>
+
+</mapper>

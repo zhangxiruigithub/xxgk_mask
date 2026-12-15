@@ -1,0 +1,145 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.samr.xxgk.mapper.XxgkReviewLitigationStatMapper">
+
+    <resultMap type="com.samr.xxgk.domain.XxgkReviewLitigationStat" id="XxgkReviewLitigationStatResult">
+        <id     property="id"                  column="ID"                  />
+        <result property="statYear"            column="STAT_YEAR"           />
+        <result property="statPeriodType"      column="STAT_PERIOD_TYPE"    />
+        <result property="statPeriodCode"      column="STAT_PERIOD_CODE"    />
+        <result property="reviewCount"         column="REVIEW_COUNT"        />
+        <result property="litigationCount"     column="LITIGATION_COUNT"    />
+        <result property="inputUserId"         column="INPUT_USER_ID"       />
+        <result property="inputUserName"       column="INPUT_USER_NAME"     />
+        <result property="inputAt"             column="INPUT_AT"            />
+        <result property="remark"              column="REMARK"              />
+        <result property="deletedFlg"          column="DELETED_FLG"         />
+        <result property="deletedAt"           column="DELETED_AT"          />
+        <result property="createTime"          column="CREATE_TIME"         />
+        <result property="createBy"            column="CREATE_BY"           />
+        <result property="updateTime"          column="UPDATE_TIME"         />
+        <result property="updateBy"            column="UPDATE_BY"           />
+    </resultMap>
+
+    <sql id="selectXxgkReviewLitigationStatVo">
+        select ID, STAT_YEAR, STAT_PERIOD_TYPE, STAT_PERIOD_CODE, REVIEW_COUNT, LITIGATION_COUNT,
+               INPUT_USER_ID, INPUT_USER_NAME, INPUT_AT, REMARK,
+               DELETED_FLG, DELETED_AT,
+               CREATE_TIME, CREATE_BY, UPDATE_TIME, UPDATE_BY
+        from XXGK_REVIEW_LITIGATION_STAT
+    </sql>
+
+    <select id="selectXxgkReviewLitigationStatList" parameterType="com.samr.xxgk.domain.XxgkReviewLitigationStat" resultMap="XxgkReviewLitigationStatResult">
+        <include refid="selectXxgkReviewLitigationStatVo"/>
+        <where>
+            DELETED_FLG = 0
+            <if test="statYear != null">
+                and STAT_YEAR = #{statYear}
+            </if>
+            <if test="statPeriodType != null and statPeriodType != ''">
+                and STAT_PERIOD_TYPE = #{statPeriodType}
+            </if>
+            <if test="statPeriodCode != null and statPeriodCode != ''">
+                and STAT_PERIOD_CODE = #{statPeriodCode}
+            </if>
+            <if test="inputUserId != null and inputUserId != ''">
+                and INPUT_USER_ID = #{inputUserId}
+            </if>
+            <if test="inputUserName != null and inputUserName != ''">
+                and INPUT_USER_NAME like concat('%', #{inputUserName}, '%')
+            </if>
+        </where>
+        order by STAT_YEAR desc, STAT_PERIOD_CODE desc
+    </select>
+
+    <select id="selectXxgkReviewLitigationStatById" parameterType="Long" resultMap="XxgkReviewLitigationStatResult">
+        <include refid="selectXxgkReviewLitigationStatVo"/>
+        where ID = #{id} and DELETED_FLG = 0
+    </select>
+
+    <select id="selectXxgkReviewLitigationStatByPeriodCode" parameterType="String" resultMap="XxgkReviewLitigationStatResult">
+        <include refid="selectXxgkReviewLitigationStatVo"/>
+        where STAT_PERIOD_CODE = #{statPeriodCode} and DELETED_FLG = 0
+    </select>
+
+    <select id="checkStatPeriodCodeUnique" parameterType="String" resultType="int">
+        select count(1) from XXGK_REVIEW_LITIGATION_STAT where STAT_PERIOD_CODE = #{statPeriodCode} and DELETED_FLG = 0
+    </select>
+
+    <insert id="insertXxgkReviewLitigationStat" parameterType="com.samr.xxgk.domain.XxgkReviewLitigationStat" useGeneratedKeys="true" keyProperty="id">
+        insert into XXGK_REVIEW_LITIGATION_STAT
+        <trim prefix="(" suffix=")" suffixOverrides=",">
+            <if test="statYear != null">STAT_YEAR,</if>
+            <if test="statPeriodType != null and statPeriodType != ''">STAT_PERIOD_TYPE,</if>
+            <if test="statPeriodCode != null and statPeriodCode != ''">STAT_PERIOD_CODE,</if>
+            <if test="reviewCount != null">REVIEW_COUNT,</if>
+            <if test="litigationCount != null">LITIGATION_COUNT,</if>
+            <if test="inputUserId != null and inputUserId != ''">INPUT_USER_ID,</if>
+            <if test="inputUserName != null and inputUserName != ''">INPUT_USER_NAME,</if>
+            <if test="inputAt != null">INPUT_AT,</if>
+            <if test="remark != null">REMARK,</if>
+            <if test="deletedFlg != null">DELETED_FLG,</if>
+            <if test="createBy != null and createBy != ''">CREATE_BY,</if>
+            CREATE_TIME
+        </trim>
+        <trim prefix="values (" suffix=")" suffixOverrides=",">
+            <if test="statYear != null">#{statYear},</if>
+            <if test="statPeriodType != null and statPeriodType != ''">#{statPeriodType},</if>
+            <if test="statPeriodCode != null and statPeriodCode != ''">#{statPeriodCode},</if>
+            <if test="reviewCount != null">#{reviewCount},</if>
+            <if test="litigationCount != null">#{litigationCount},</if>
+            <if test="inputUserId != null and inputUserId != ''">#{inputUserId},</if>
+            <if test="inputUserName != null and inputUserName != ''">#{inputUserName},</if>
+            <if test="inputAt != null">#{inputAt},</if>
+            <if test="remark != null">#{remark},</if>
+            <if test="deletedFlg != null">#{deletedFlg},</if>
+            <if test="createBy != null and createBy != ''">#{createBy},</if>
+            SYSDATE
+        </trim>
+    </insert>
+
+    <update id="updateXxgkReviewLitigationStat" parameterType="com.samr.xxgk.domain.XxgkReviewLitigationStat">
+        update XXGK_REVIEW_LITIGATION_STAT
+        <trim prefix="SET" suffixOverrides=",">
+            <if test="statYear != null">STAT_YEAR = #{statYear},</if>
+            <if test="statPeriodType != null and statPeriodType != ''">STAT_PERIOD_TYPE = #{statPeriodType},</if>
+            <if test="statPeriodCode != null and statPeriodCode != ''">STAT_PERIOD_CODE = #{statPeriodCode},</if>
+            <if test="reviewCount != null">REVIEW_COUNT = #{reviewCount},</if>
+            <if test="litigationCount != null">LITIGATION_COUNT = #{litigationCount},</if>
+            <if test="inputUserId != null and inputUserId != ''">INPUT_USER_ID = #{inputUserId},</if>
+            <if test="inputUserName != null and inputUserName != ''">INPUT_USER_NAME = #{inputUserName},</if>
+            <if test="inputAt != null">INPUT_AT = #{inputAt},</if>
+            <if test="remark != null">REMARK = #{remark},</if>
+            <if test="updateBy != null and updateBy != ''">UPDATE_BY = #{updateBy},</if>
+            UPDATE_TIME = SYSDATE
+        </trim>
+        where ID = #{id}
+    </update>
+
+    <update id="deleteXxgkReviewLitigationStatById">
+        update XXGK_REVIEW_LITIGATION_STAT
+        set DELETED_FLG = 1,
+            DELETED_AT = SYSDATE,
+            UPDATE_TIME = SYSDATE,
+            UPDATE_BY = #{updateBy}
+        where ID = #{id}
+    </update>
+
+    <update id="deleteXxgkReviewLitigationStatByIds">
+        update XXGK_REVIEW_LITIGATION_STAT
+        set DELETED_FLG = 1,
+            DELETED_AT = SYSDATE,
+            UPDATE_TIME = SYSDATE,
+            UPDATE_BY = #{updateBy}
+        where ID in
+        <foreach item="id" collection="ids" open="(" separator="," close=")">
+            #{id}
+        </foreach>
+    </update>
+
+    <select id="selectXxgkReviewLitigationStatByIdIncludeDeleted" parameterType="Long" resultMap="XxgkReviewLitigationStatResult">
+        <include refid="selectXxgkReviewLitigationStatVo"/>
+        where ID = #{id}
+    </select>
+
+</mapper>
